@@ -102,6 +102,11 @@ update(
 @ApiNotFoundResponse({
     description: 'Nie znaleziono roli o podanym ID.',
 })
+
+@ApiConflictResponse({
+    description: 'Nie można usunąć roli, ponieważ jest przypisana do użytkowników.',
+})
+
 remove(@Param('id') id: string) {
     return this.rolesService.remove(id);
 }

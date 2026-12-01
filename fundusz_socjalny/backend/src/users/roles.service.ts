@@ -49,16 +49,39 @@ async findOne(id: string): Promise<Role> {
 
 async update(id: string, updateRoleDto: UpdateRoleDto): Promise<Role> {
     const role = await this.findOne(id);
-
     Object.assign(role, updateRoleDto);
 
-    return await this.roleRepository.save(role);
+    try {
+        return await this.roleRepository.save(role);
+    } catch (error) {
+        if (
+            error instanceof QueryFailedError &&
+            (error.driverError as { code?: string }).code === 'ER_DUP_ENTRY'
+        ) {
+            throw new ConflictException(
+                'Rola o podanym kodzie już istnieje.',
+            );
+        }
+        throw error;
+    }
 }
 
 async remove(id: string): Promise<void> {
     const role = await this.findOne(id);
 
-    await this.roleRepository.remove(role);
+    try {
+        await this.roleRepository.remove(role);
+    } catch (error) {
+        if (
+            error instanceof QueryFailedError &&
+            (error.driverError as { code?: string }).code === 'ER_ROW_IS_REFERENCED_2'
+        ) {
+            throw new ConflictException(
+                'Nie można usunąć roli, ponieważ jest przypisana do użytkowników.',
+            );
+        }
+        throw error;
+    }
 }
 
 }

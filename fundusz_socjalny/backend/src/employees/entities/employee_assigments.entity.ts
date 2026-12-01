@@ -39,7 +39,7 @@ export class EmployeeAssignment {
         length: 150,
         nullable: true
     })
-    positionName: string| null; 
+    positionName: string | null; 
 
     @Column({
         name: 'start_date',

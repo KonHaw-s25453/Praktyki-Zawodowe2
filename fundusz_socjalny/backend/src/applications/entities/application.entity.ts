@@ -10,7 +10,7 @@ import {
   Check,
 } from 'typeorm';
 
-import { Employee } from '../../employees/employee.entity.js';
+import { Employee } from '../../employees/entities/employee.entity.js';
 import { BenefitPeriod } from '../../benefits/entities/benefit_period.entity.js';
 
 @Entity('applications')
