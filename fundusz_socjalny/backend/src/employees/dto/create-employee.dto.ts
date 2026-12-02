@@ -21,11 +21,11 @@ export class CreateEmployeeDto {
     @ApiProperty({
         example: 'John',
         description: 'Imię pracownika',
-        maxLength: 200,
+        maxLength: 150,
     })
     @IsString()
     @IsNotEmpty()
-    @MaxLength(200)
+    @MaxLength(150)
     firstName: string;
 
     @ApiProperty({

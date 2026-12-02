@@ -1,6 +1,7 @@
 import {
     Injectable,
     NotFoundException,
+     ConflictException,
 } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
@@ -8,6 +9,7 @@ import { Repository } from 'typeorm';
 import { Employee } from './entities/employee.entity.js';
 import { CreateEmployeeDto } from './dto/create-employee.dto.js';
 import { UpdateEmployeeDto } from './dto/update-employee.dto.js';
+import { error } from 'console';
 
 @Injectable()
 export class EmployeesService {
@@ -30,16 +32,48 @@ export class EmployeesService {
         return employee;
     }
 
-    async create(createEmployeeDto: CreateEmployeeDto): Promise<Employee> {
+ async create(createEmployeeDto: CreateEmployeeDto): Promise<Employee> {
+    try {
         const newEmployee = this.employeeRepository.create(createEmployeeDto);
-        return this.employeeRepository.save(newEmployee);
+        return await this.employeeRepository.save(newEmployee);
+    } catch (error: unknown) {
+    if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'ER_NO_REFERENCED_ROW_2'
+    ) {
+        throw new ConflictException(
+            'Nie można utworzyć pracownika: wskazany użytkownik nie istnieje.',
+        );
     }
 
-    async update(id: string, updateEmployeeDto: UpdateEmployeeDto): Promise<Employee> {
-        const existingEmployee = await this.findOne(id);
-        const updatedEmployee = Object.assign(existingEmployee, updateEmployeeDto);
-        return this.employeeRepository.save(updatedEmployee);
+    throw error;
+}
+
+}
+
+async update(id: string, updateEmployeeDto: UpdateEmployeeDto): Promise<Employee> {
+    const existingEmployee = await this.findOne(id);
+    const updatedEmployee = Object.assign(existingEmployee, updateEmployeeDto);
+
+    try {
+        return await this.employeeRepository.save(updatedEmployee);
+    } catch (error: unknown) {
+        if (
+            typeof error === 'object' &&
+            error !== null &&
+            'code' in error &&
+            error.code === 'ER_NO_REFERENCED_ROW_2'
+        ) {
+            throw new ConflictException(
+                'Nie można przypisać pracownikowi użytkownika, który nie istnieje.',
+            );
+        }
+
+        throw error;
     }
+}
 
     async remove(id: string): Promise<void> {
         const employee = await this.findOne(id);

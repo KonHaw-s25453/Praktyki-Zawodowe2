@@ -6,6 +6,8 @@ import { EmployeeAssignment } from './entities/employee_assigments.entity.js';
 import { Department } from './entities/departament.entity.js';
 import { DepartmentsController } from './departments.controller.js';
 import { DepartmentsService } from './departments.service.js';
+import { EmployeesService } from './employees.service.js';
+import { EmployeesController } from './employees.controller.js';
 
 @Module({
     imports: [
@@ -16,10 +18,12 @@ import { DepartmentsService } from './departments.service.js';
         ]),
     ],
     controllers: [
-        DepartmentsController
+        DepartmentsController,
+        EmployeesController
     ],
     providers: [
-        DepartmentsService
+        DepartmentsService,
+        EmployeesService
     ]
 })
 export class EmployeesModule {}
