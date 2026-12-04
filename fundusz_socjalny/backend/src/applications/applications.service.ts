@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Application } from './entities/application.entity.js';
@@ -15,8 +15,16 @@ export class ApplicationsService {
         return this.applicationRepository.find();
     }
 
-    findOne(id: string): Promise<Application | null> {
-        return this.applicationRepository.findOneBy({applicationId: id,});
+   async findOne(id: string): Promise<Application> {
+    const application = await this.applicationRepository.findOneBy({
+        applicationId: id,
+    });
+
+    if (!application) {
+        throw new NotFoundException(`Wniosek o ID ${id} nie istnieje`);
+    }
+
+    return application;
     }
 
     create(createApplicationDto: CreateApplicationDto): Promise<Application> {
