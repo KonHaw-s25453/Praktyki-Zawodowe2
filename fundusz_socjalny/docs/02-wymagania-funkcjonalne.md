@@ -26,7 +26,8 @@ System obejmuje:
 - obsługę weryfikacji wniosków;
 - rejestrowanie opinii i decyzji dotyczących świadczeń;
 - ewidencję przyznanych świadczeń i ich wysokości;
-- historię zmian i operacji wykonywanych w systemie.
+- kontrolowanie informacji o budżetach i wykorzystaniu środków;
+- historię istotnych zmian i operacji wykonywanych w systemie.
 
 System nie zastępuje pracowników Uczelni, Komisji Socjalnej, Kwestury ani Kanclerza w podejmowaniu decyzji wymagających oceny merytorycznej lub uznaniowej.
 
@@ -39,6 +40,8 @@ System nie będzie obejmował:
 - obsługi głosowań i protokołowania przebiegu posiedzeń;
 - przechowywania nagrań audio ani ich odtwarzania;
 - pełnej obsługi księgowej i bankowej;
+- realizowania przelewów i potrąceń z wynagrodzeń;
+- pełnej obsługi harmonogramów i rozliczania spłat pożyczek;
 - zastępowania dokumentacji papierowej tam, gdzie regulamin wymaga jej przedstawienia w określonej formie;
 - automatycznego podejmowania uznaniowych decyzji o przyznaniu lub odmowie świadczenia.
 
@@ -60,16 +63,20 @@ System powinien rozróżniać użytkowników w zależności od ich roli i zakres
 - **WF-006:** System powinien umożliwiać przypisanie konta użytkownika do rekordu pracownika.
 - **WF-007:** System powinien umożliwiać zaproszenie użytkownika do aktywacji konta.
 
-#### Role użytkowników
+Role użytkowników
 
-W systemie przewiduje się następujące podstawowe role:
+W systemie przewiduje się następujące podstawowe role kont użytkowników:
 
-| Rola                                  | Zakres                                                                                                                        |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Użytkownik ogólny / niezalogowany   | Dostęp do publicznych informacji i logowania.                                                                                |
-| Pracownik / osoba uprawniona          | Obsługa własnego profilu, składanie wniosków i przeglądanie informacji dotyczących własnych spraw.                     |
-| Członek Komisji / osoba upoważniona | Obsługa wniosków, weryfikacja dokumentów i danych oraz rejestrowanie opinii i czynności związanych z obsługą Funduszu. |
-| Administrator                         | Zarządzanie konfiguracją systemu, kontami, rolami i danymi słownikowymi.                                                   |
+| Rola                                       | Zakres                                                                                                                        |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Osoba uprawniona                           | Obsługa własnego profilu, składanie wniosków i przeglądanie informacji dotyczących własnych spraw.                     |
+| Członek Komisji                           | Obsługa wniosków, weryfikacja dokumentów i danych oraz rejestrowanie opinii i czynności związanych z obsługą Funduszu. |
+| Osoba upoważniona do podejmowania decyzji | Rejestrowanie decyzji dotyczących przyznania lub odmowy przyznania świadczenia oraz ich uzasadnień.                        |
+| Administrator                              | Zarządzanie konfiguracją systemu, kontami, rolami i danymi słownikowymi.                                                   |
+
+Osoba niezalogowana nie stanowi odrębnej roli konta. Może korzystać z publicznych widoków systemu, w szczególności katalogu świadczeń i formularzy.
+
+Role kont użytkowników należy odróżniać od kategorii osób uprawnionych do korzystania z Funduszu. Kategorie te określono w sekcji 2.2. Osoba uprawniona może być pracownikiem, emerytem, rencistą lub inną osobą spełniającą warunki regulaminu.
 
 Zakres uprawnień powinien być kontrolowany również na poziomie dostępu do poszczególnych danych, a nie wyłącznie przez ukrywanie elementów interfejsu.
 
@@ -145,6 +152,8 @@ Formularze mogą zawierać dane tekstowe, daty, wartości liczbowe, pola wyboru 
 
 Zmiana formularza nie powinna powodować utraty danych zapisanych we wcześniejszych wnioskach.
 
+Publiczny podgląd formularzy powinien korzystać z tych samych definicji, które są wykorzystywane w procesie składania wniosków.
+
 ### 2.5. Terminy składania wniosków i kompletność dokumentacji
 
 System powinien umożliwiać kontrolowanie terminów składania wniosków oraz ewidencjonowanie kompletności wymaganych dokumentów.
@@ -156,8 +165,8 @@ System powinien umożliwiać kontrolowanie terminów składania wniosków oraz e
 - **WF-027:** System powinien umożliwiać sprawdzenie, czy wniosek został złożony w wymaganym terminie.
 - **WF-028:** System powinien uwzględniać szczególne terminy określone dla poszczególnych świadczeń.
 - **WF-029:** System powinien umożliwiać określenie dokumentów wymaganych przy ubieganiu się o dane świadczenie.
-- **WF-030:** System powinien umożliwiać odnotowanie dostarczenia dokumentu lub okazania go do wglądu.
-- **WF-031:** System powinien umożliwiać odnotowanie braków w dokumentacji oraz wezwania do ich uzupełnienia.
+- **WF-030:** System powinien umożliwiać odnotowanie dostarczenia dokumentu lub okazania go do wglądu, z rozróżnieniem tych dwóch sposobów przedstawienia dokumentacji. Nie każdy dokument musi być przechowywany w systemie w postaci elektronicznej.
+- **WF-031:** System powinien umożliwiać odnotowanie braków w dokumentacji oraz wezwań do jej uzupełnienia.
 - **WF-032:** System powinien umożliwiać zapisanie wyniku weryfikacji kompletności dokumentacji.
 
 #### Szczególne terminy
@@ -170,20 +179,32 @@ Regulamin przewiduje między innymi:
 
 W przypadku wniosków złożonych po terminie regulamin przewiduje zasadniczo negatywne rozpatrzenie. W sytuacjach szczególnych, gdy opóźnienie wynika z przyczyn niezależnych od wnioskodawcy, możliwe jest indywidualne rozpatrzenie uzasadnionego wniosku.
 
-System nie powinien automatycznie rozstrzygać takich wyjątków.
+System powinien umożliwiać odnotowanie złożenia wniosku po terminie oraz ewentualnego uzasadnienia opóźnienia. Nie powinien automatycznie rozstrzygać, czy zachodzą okoliczności uzasadniające zastosowanie wyjątku.
+
+Niektóre świadczenia wymagają przedstawienia dokumentów w określonej formie. Przykładowo wniosek o dofinansowanie wypoczynku pracownika jest składany w formie papierowej. System powinien umożliwiać odnotowanie takiego wniosku przez uprawnioną osobę, bez wymuszania elektronicznego procesu składania.
 
 #### Dokumentacja
 
-W przypadku niektórych świadczeń wymagane jest przedstawienie dokumentów do wglądu, a nie przekazanie ich kopii do przechowywania.
 
-System powinien zatem rozróżniać:
+#### Dokumentacja
 
-- dokument dostarczony;
-- dokument okazany do wglądu;
-- dokument zweryfikowany;
-- dokument wymagający uzupełnienia.
+System powinien rozróżniać dokumenty, których kopie są przechowywane, od dokumentów przedstawianych wyłącznie do wglądu Komisji.
 
-Nie należy zakładać, że wszystkie dokumenty muszą być przechowywane w postaci elektronicznych załączników.
+W przypadku dokumentów przedstawianych wyłącznie do wglądu system powinien umożliwiać odnotowanie:
+
+- rodzaju przedstawionego dokumentu;
+- daty jego przedstawienia;
+- osoby, która go przedstawiła;
+- osoby uprawnionej, która potwierdziła jego okazanie;
+- wyniku weryfikacji, jeżeli dotyczy.
+
+System nie powinien wymagać przechowywania elektronicznych kopii dokumentów przedstawianych wyłącznie do wglądu ani zapisywania informacji wynikających z ich treści, jeżeli nie jest to niezbędne i uzasadnione.
+
+Dotyczy to w szczególności dokumentacji zawierającej dane szczególnych kategorii, np. dokumentacji medycznej.
+
+Sposób postępowania z dokumentami powinien być określany zależnie od rodzaju świadczenia i wymagań regulaminowych. Nie należy zakładać, że każdy wymagany dokument musi zostać zapisany w systemie jako załącznik.
+
+System powinien umożliwiać odnotowanie dostarczenia dokumentu, okazania go do wglądu, jego weryfikacji oraz ewentualnego braku lub konieczności uzupełnienia.
 
 ### 2.6. Uprawnienia rodzinne i dane dotyczące gospodarstwa domowego
 
@@ -212,7 +233,7 @@ Dzieci posiadające aktualne orzeczenie o znacznym lub umiarkowanym stopniu niep
 
 W przypadku ubiegania się o świadczenie dla dziecka regulamin wymaga odpowiednich oświadczeń lub zaświadczeń dotyczących nauki, pozostawania na wyłącznym utrzymaniu osoby uprawnionej oraz wspólnego zamieszkiwania, z uwzględnieniem wyjątków przewidzianych w regulaminie.
 
-System powinien gromadzić tylko dane niezbędne do ustalenia uprawnienia.
+System powinien gromadzić tylko dane niezbędne do ustalenia uprawnienia. Nie zakłada się tworzenia pełnej ewidencji wszystkich członków rodzin pracowników niezależnie od potrzeb konkretnego świadczenia.
 
 ### 2.7. Oświadczenia i dochody
 
@@ -242,6 +263,8 @@ Regulamin przewiduje następujące zasady:
 - Osoby nowo zatrudnione składają oświadczenie w terminie jednego miesiąca od nawiązania stosunku pracy.
 - Niezłożenie oświadczenia w wymaganym terminie skutkuje brakiem możliwości przyznania świadczeń.
 
+Oświadczenie dochodowe może obowiązywać przez określony okres i stanowić podstawę rozpatrywania więcej niż jednego wniosku. System powinien umożliwiać odnotowanie jego okresu obowiązywania.
+
 #### Weryfikacja dochodów
 
 Regulamin przewiduje możliwość zażądania przez Komisję lub Kanclerza dokumentów potwierdzających dane zawarte w oświadczeniu.
@@ -261,7 +284,7 @@ Podanie nieprawdziwych danych może skutkować odrzuceniem wniosku i utratą pra
 
 Szczegółowy wzór obliczania dochodu określa załącznik nr 7 do regulaminu. Przed implementacją obliczeń należy przeanalizować jego treść.
 
-System powinien rozróżniać dane zadeklarowane przez wnioskodawcę od informacji potwierdzonych dokumentami. Nie powinien samodzielnie podejmować uznaniowych decyzji dotyczących przyznania świadczenia.
+System powinien rozróżniać dane zadeklarowane przez wnioskodawcę od informacji potwierdzonych dokumentami. Nie powinien samodzielnie podejmować uznaniowych decyzji dotyczących przyznania świadczenia ani automatycznie rozstrzygać o prawdziwości przedstawionych danych.
 
 ### 2.8. Rodzaje świadczeń i szczególne zasady ich obsługi
 
@@ -269,11 +292,10 @@ System powinien uwzględniać różnice w warunkach ubiegania się o poszczegól
 
 #### Wymagania
 
-- **WF-045:** System powinien umożliwiać rozróżnianie rodzajów świadczeń określonych w regulaminie ZFŚS.
-- **WF-046:** System powinien umożliwiać przypisanie do rodzaju świadczenia właściwych warunków ubiegania się o pomoc oraz wymaganych dokumentów.
-- **WF-047:** System powinien umożliwiać zapisanie informacji o spełnieniu szczególnych warunków przyznania danego świadczenia.
-- **WF-048:** System powinien umożliwiać zapisanie kwoty wnioskowanego świadczenia oraz kwoty ostatecznie przyznanej, jeżeli dotyczy.
-- **WF-049:** System powinien umożliwiać ewidencjonowanie świadczeń przyznanych danej osobie w celu sprawdzenia ograniczeń dotyczących częstotliwości korzystania z pomocy.
+- **WF-045:** System powinien umożliwiać przypisanie do rodzaju świadczenia szczególnych warunków ubiegania się o pomoc, które nie wynikają bezpośrednio z ogólnych zasad dotyczących formularzy i wymaganych dokumentów.
+- **WF-046:** System powinien umożliwiać zapisanie informacji o spełnieniu szczególnych warunków przyznania danego świadczenia.
+- **WF-047:** System powinien umożliwiać zapisanie kwoty wnioskowanego świadczenia, jeżeli dotyczy.
+- **WF-048:** System powinien umożliwiać weryfikowanie ograniczeń dotyczących częstotliwości przyznawania świadczeń na podstawie ewidencji przyznanych świadczeń (WF-071–072).
 
 #### Szczególne warunki poszczególnych świadczeń
 
@@ -294,20 +316,22 @@ System powinien uwzględniać różnice w warunkach ubiegania się o poszczegól
 
 Nie wszystkie świadczenia wymagają takiego samego procesu obsługi. Przykładowo „wczasy pod gruszą” nie wymagają opinii Komisji, a w przypadku zapomogi z tytułu urodzenia dziecka lub śmierci członka rodziny wystarczające może być odnotowanie okazania dokumentów, bez przechowywania ich kopii.
 
+Warunki szczególne powinny być uwzględniane tylko tam, gdzie mają zastosowanie. System nie powinien wymuszać tworzenia odrębnego mechanizmu obsługi dla każdego rodzaju świadczenia.
+
 ### 2.9. Obsługa wniosków i ich statusów
 
 System powinien umożliwiać prowadzenie wniosku od momentu jego utworzenia do zakończenia obsługi.
 
 #### Wymagania
 
-- **WF-050:** System powinien umożliwiać utworzenie wniosku przypisanego do osoby uprawnionej i rodzaju świadczenia.
-- **WF-051:** System powinien umożliwiać zapisanie wniosku jako wersji roboczej.
-- **WF-052:** System powinien umożliwiać przesłanie wniosku do obsługi.
-- **WF-053:** System powinien umożliwiać aktualizację danych wniosku przed jego złożeniem.
-- **WF-054:** System powinien umożliwiać zachowanie historii kolejnych wersji wniosku.
-- **WF-055:** System powinien umożliwiać prezentowanie aktualnego statusu wniosku.
-- **WF-056:** System powinien umożliwiać zmianę statusu wniosku przez uprawnionego użytkownika.
-- **WF-057:** System powinien umożliwiać zapisanie historii zmian statusu wraz z datą i osobą dokonującą zmiany.
+- **WF-049:** System powinien umożliwiać utworzenie wniosku przypisanego do osoby uprawnionej i rodzaju świadczenia.
+- **WF-050:** System powinien umożliwiać zapisanie wniosku jako wersji roboczej.
+- **WF-051:** System powinien umożliwiać przesłanie wniosku do obsługi.
+- **WF-052:** System powinien umożliwiać aktualizację danych wniosku przed jego złożeniem.
+- **WF-053:** System powinien umożliwiać zachowanie historii kolejnych wersji wniosku.
+- **WF-054:** System powinien umożliwiać prezentowanie aktualnego statusu wniosku.
+- **WF-055:** System powinien umożliwiać zmianę statusu wniosku przez uprawnionego użytkownika.
+- **WF-056:** System powinien umożliwiać zapisanie historii zmian statusu wraz z datą i osobą dokonującą zmiany.
 
 #### Przykładowe statusy
 
@@ -323,39 +347,45 @@ System powinien umożliwiać prowadzenie wniosku od momentu jego utworzenia do z
 
 Lista statusów może zostać doprecyzowana podczas implementacji. Statusy powinny odzwierciedlać rzeczywisty stan sprawy, a nie szczegółowy przebieg posiedzenia Komisji.
 
+Status wniosku nie zastępuje zapisu opinii Komisji ani formalnej decyzji osoby uprawnionej do jej podjęcia.
+
 ### 2.10. Weryfikacja i rozpatrywanie wniosków
 
 System powinien wspierać czynności wykonywane przez Komisję Socjalną i osoby upoważnione.
 
 #### Wymagania
 
-- **WF-058:** System powinien umożliwiać przeglądanie wniosków dostępnych dla uprawnionych osób.
-- **WF-059:** System powinien umożliwiać sprawdzenie kompletności wniosku i wymaganych oświadczeń.
-- **WF-060:** System powinien umożliwiać odnotowanie wyniku weryfikacji formalnej i merytorycznej.
-- **WF-061:** System powinien umożliwiać zapisanie uwag dotyczących wniosku.
-- **WF-062:** System powinien umożliwiać zapisanie opinii Komisji dotyczącej przyznania lub odmowy przyznania świadczenia.
-- **WF-063:** System powinien umożliwiać zapisanie uzasadnienia opinii negatywnej.
-- **WF-064:** System powinien umożliwiać zapisanie informacji o osobie dokonującej weryfikacji lub opiniowania.
+- **WF-057:** System powinien umożliwiać przeglądanie wniosków dostępnych dla uprawnionych osób.
+- **WF-058:** System powinien umożliwiać sprawdzenie kompletności wniosku i wymaganych oświadczeń.
+- **WF-059:** System powinien umożliwiać odnotowanie wyniku weryfikacji formalnej i merytorycznej.
+- **WF-060:** System powinien umożliwiać zapisanie uwag dotyczących wniosku.
+- **WF-061:** System powinien umożliwiać zapisanie opinii Komisji dotyczącej przyznania lub odmowy przyznania świadczenia.
+- **WF-062:** System powinien umożliwiać zapisanie uzasadnienia opinii negatywnej.
+- **WF-063:** System powinien umożliwiać zapisanie informacji o osobie dokonującej weryfikacji lub opiniowania.
 
 System nie musi odtwarzać organizacji posiedzeń Komisji. Wymagane jest jedynie odnotowanie czynności związanych z obsługą konkretnego wniosku.
 
-### 2.11. Decyzje i odwołania
+Opinia Komisji powinna być odróżniona od ostatecznej decyzji dotyczącej przyznania świadczenia.
+
+### 2.11. Decyzje i ponowne rozpatrzenie sprawy
 
 Decyzje dotyczące przyznawania świadczeń podejmowane są przez uprawnione osoby zgodnie z regulaminem ZFŚS.
 
 #### Wymagania
 
-- **WF-065:** System powinien umożliwiać zapisanie decyzji dotyczącej wniosku.
-- **WF-066:** System powinien umożliwiać zapisanie kwoty przyznanego świadczenia.
-- **WF-067:** System powinien umożliwiać zapisanie daty decyzji i osoby odpowiedzialnej za jej zatwierdzenie.
-- **WF-068:** System powinien umożliwiać zapisanie przyczyny odmowy przyznania świadczenia.
-- **WF-069:** System powinien umożliwiać odnotowanie przekazania informacji o decyzji wnioskodawcy.
-- **WF-070:** System powinien umożliwiać odnotowanie wniosku o ponowne rozpatrzenie sprawy przez Rektora.
-- **WF-071:** System powinien umożliwiać zapisanie rozstrzygnięcia dotyczącego ponownego rozpatrzenia sprawy.
+- **WF-064:** System powinien umożliwiać zapisanie decyzji dotyczącej wniosku.
+- **WF-065:** System powinien umożliwiać zapisanie kwoty przyznanego świadczenia jako elementu decyzji, jeżeli dotyczy
+- **WF-066:** System powinien umożliwiać zapisanie daty decyzji i osoby odpowiedzialnej za jej zatwierdzenie.
+- **WF-067:** System powinien umożliwiać zapisanie przyczyny odmowy przyznania świadczenia.
+- **WF-068:** System powinien umożliwiać odnotowanie przekazania informacji o decyzji wnioskodawcy.
+- **WF-069:** System powinien umożliwiać odnotowanie wniosku o ponowne rozpatrzenie sprawy przez Rektora.
+- **WF-070:** System powinien umożliwiać zapisanie rozstrzygnięcia dotyczącego ponownego rozpatrzenia sprawy.
 
 Zgodnie z regulaminem odmowa przyznania świadczenia wymaga powiadomienia wnioskodawcy na piśmie wraz z podaniem przyczyny. Wnioskodawca może w terminie 7 dni od otrzymania powiadomienia wystąpić do Rektora o ponowne rozpatrzenie sprawy.
 
-System powinien umożliwiać odnotowanie tych czynności. Nie zastępuje jednak formalnego obiegu dokumentów, jeżeli wymagane jest zachowanie formy pisemnej.
+System powinien umożliwiać odnotowanie tych czynności, w szczególności daty przekazania informacji o decyzji, daty otrzymania wniosku o ponowne rozpatrzenie oraz wyniku rozpatrzenia.
+
+System nie zastępuje formalnego obiegu dokumentów, jeżeli wymagane jest zachowanie formy pisemnej. Nie zakłada się również tworzenia rozbudowanego systemu obsługi postępowań odwoławczych.
 
 ### 2.12. Ewidencja przyznanych świadczeń i budżetów
 
@@ -363,14 +393,18 @@ System powinien umożliwiać ewidencjonowanie przyznanych świadczeń oraz kontr
 
 #### Wymagania
 
-- **WF-072:** System powinien umożliwiać zapisanie rodzaju i wysokości przyznanego świadczenia.
-- **WF-073:** System powinien umożliwiać powiązanie świadczenia z osobą uprawnioną i właściwym okresem.
-- **WF-074:** System powinien umożliwiać ewidencjonowanie budżetu przeznaczonego na dany rodzaj świadczenia lub okres.
-- **WF-075:** System powinien umożliwiać prezentowanie sumy przyznanych świadczeń w odniesieniu do dostępnego budżetu.
-- **WF-076:** System powinien umożliwiać prezentowanie informacji o wykorzystaniu środków.
-- **WF-077:** System powinien umożliwiać odnotowanie informacji o realizacji wypłaty, jeżeli jest ona dostępna dla użytkownika systemu.
+- **WF-071:** System powinien umożliwiać uwzględnianie decyzji o przyznaniu świadczenia w ewidencji przyznanych świadczeń
+- **WF-072:** System powinien umożliwiać powiązanie przyznanego świadczenia z osobą uprawnioną i właściwym okresem.
+- **WF-073:** System powinien umożliwiać ewidencjonowanie budżetu przeznaczonego na dany rodzaj świadczenia lub okres.
+- **WF-074:** System powinien umożliwiać prezentowanie sumy przyznanych świadczeń w odniesieniu do dostępnego budżetu.
+- **WF-075:** „System powinien umożliwiać prezentowanie pozostałych dostępnych środków lub stopnia wykorzystania budżetu.”
+- **WF-076:** System powinien umożliwiać odnotowanie informacji o realizacji wypłaty, jeżeli jest ona dostępna dla użytkownika systemu.
 
 System wspiera ewidencję i kontrolę wykorzystania środków. Nie zastępuje Kwestury w prowadzeniu pełnej księgowości ani realizacji przelewów.
+
+Kwota wnioskowana i kwota ostatecznie przyznana powinny być traktowane jako odrębne informacje.
+
+Ewidencja przyznanych świadczeń powinna umożliwiać wykorzystanie danych do kontroli budżetu oraz ograniczeń dotyczących częstotliwości przyznawania poszczególnych świadczeń.
 
 ### 2.13. Pożyczki mieszkaniowe
 
@@ -378,19 +412,20 @@ Pożyczka mieszkaniowa stanowi odrębny rodzaj świadczenia, dla którego regula
 
 #### Wymagania
 
-- **WF-078:** System powinien umożliwiać rozpoznanie wniosku o pożyczkę mieszkaniową jako odrębnego rodzaju sprawy.
-- **WF-079:** System powinien umożliwiać zapisanie wnioskowanej i przyznanej kwoty pożyczki.
-- **WF-080:** System powinien umożliwiać odnotowanie informacji o poręczycielach.
-- **WF-081:** System powinien umożliwiać odnotowanie informacji o zawarciu umowy pożyczki.
-- **WF-082:** System powinien umożliwiać zapisanie podstawowych warunków pożyczki, w tym oprocentowania i okresu spłaty.
-- **WF-083:** System powinien umożliwiać odnotowanie informacji o przekazaniu pożyczki do realizacji.
-- **WF-084:** System powinien umożliwiać odnotowanie informacji o zawieszeniu lub zmianie warunków spłaty, jeżeli taka zmiana została zatwierdzona.
+- **WF-077:** System powinien umożliwiać rozpoznanie wniosku o pożyczkę mieszkaniową jako odrębnego rodzaju sprawy.
+- **WF-078:** System powinien stosować ogólne zasady ewidencjonowania kwot wnioskowanych i przyznanych (WF-047 i WF-065) również do wniosków o pożyczkę mieszkaniową.
+- **WF-079:** System powinien umożliwiać odnotowanie informacji o poręczycielach.
+- **WF-080:** System powinien umożliwiać odnotowanie informacji o zawarciu umowy pożyczki.
+- **WF-081:** System powinien umożliwiać zapisanie podstawowych warunków pożyczki, w tym oprocentowania i okresu spłaty.
+- **WF-082:** System powinien umożliwiać odnotowanie informacji o przekazaniu pożyczki do realizacji.
 
 Regulamin przewiduje pożyczki do 20 000 zł na okres nieprzekraczający 4 lat, oprocentowane w wysokości 2% rocznie.
 
-Warunki dotyczące poręczycieli, maksymalnego okresu spłaty, możliwości zawieszenia spłaty oraz innych ograniczeń powinny być uwzględniane przy obsłudze wniosku.
+Warunki dotyczące poręczycieli, maksymalnego okresu spłaty oraz innych ograniczeń powinny być uwzględniane przy obsłudze wniosku.
 
-Pełna obsługa harmonogramu potrąceń z wynagrodzenia i księgowania spłat pozostaje poza podstawowym zakresem systemu.
+System powinien umożliwiać odnotowanie podstawowych informacji dotyczących poręczycieli, zawarcia umowy i przekazania dokumentacji do realizacji.
+
+Nie zakłada się tworzenia systemu kredytowego. Pełna obsługa harmonogramu potrąceń z wynagrodzenia, księgowania spłat, monitorowania zadłużenia i realizacji przelewów pozostaje poza zakresem projektu.
 
 ### 2.14. Informacje dla użytkowników
 
@@ -398,13 +433,27 @@ System powinien umożliwiać użytkownikom dostęp do informacji związanych z o
 
 #### Wymagania
 
-- **WF-085:** System powinien umożliwiać wnioskodawcy przeglądanie własnych wniosków.
-- **WF-086:** System powinien umożliwiać wnioskodawcy sprawdzenie aktualnego statusu wniosku.
-- **WF-087:** System powinien umożliwiać prezentowanie informacji o brakujących dokumentach lub wymaganych uzupełnieniach.
-- **WF-088:** System powinien umożliwiać prezentowanie informacji o wyniku rozpatrzenia wniosku.
-- **WF-089:** System powinien umożliwiać prezentowanie informacji o dostępnych rodzajach świadczeń i warunkach ubiegania się o nie.
+- **WF-083:** System powinien umożliwiać wnioskodawcy przeglądanie własnych wniosków.
+- **WF-084:** System powinien umożliwiać wnioskodawcy sprawdzenie aktualnego statusu wniosku.
+- **WF-085:** System powinien umożliwiać prezentowanie informacji o brakujących dokumentach lub wymaganych uzupełnieniach.
+- **WF-086:** System powinien umożliwiać prezentowanie informacji o wyniku rozpatrzenia wniosku.
+- **WF-087:** System powinien umożliwiać prezentowanie informacji o dostępnych rodzajach świadczeń i warunkach ubiegania się o nie.
 
 Podstawowym kanałem dostępu do informacji jest panel użytkownika. Nie zakłada się obowiązkowej integracji z zewnętrznymi usługami SMS lub poczty elektronicznej.
+
+#### Publiczny katalog świadczeń i formularzy
+
+Katalog powinien być dostępny bez logowania i umożliwiać:
+
+- przegląd dostępnych rodzajów świadczeń;
+- zapoznanie się z podstawowymi warunkami ubiegania się o świadczenia;
+- sprawdzenie terminów składania wniosków;
+- podgląd formularzy wymaganych dla poszczególnych świadczeń;
+- podgląd wymaganej dokumentacji i załączników.
+
+Widok ma charakter informacyjny. Nie umożliwia składania wniosków ani dostępu do danych osobowych innych użytkowników.
+
+Informacje prezentowane w katalogu powinny korzystać z tych samych definicji rodzajów świadczeń, formularzy i wymaganych dokumentów, które są wykorzystywane w procesie obsługi wniosków.
 
 ### 2.15. Historia operacji i audyt
 
@@ -412,11 +461,11 @@ System powinien umożliwiać odtworzenie najważniejszych czynności wykonanych 
 
 #### Wymagania
 
-- **WF-090:** System powinien rejestrować istotne zmiany dotyczące wniosków.
-- **WF-091:** System powinien zapisywać użytkownika wykonującego daną operację.
-- **WF-092:** System powinien zapisywać datę i rodzaj wykonanej operacji.
-- **WF-093:** System powinien umożliwiać przeglądanie historii statusów wniosku.
-- **WF-094:** System powinien umożliwiać zapisanie komentarza lub uzasadnienia przy wybranych operacjach.
+- **WF-088:** System powinien rejestrować istotne zmiany dotyczące wniosków.
+- **WF-089:** System powinien zapisywać użytkownika wykonującego daną operację.
+- **WF-090:** System powinien zapisywać datę i rodzaj wykonanej operacji.
+- **WF-091:** System powinien umożliwiać przeglądanie historii statusów wniosku.
+- **WF-092:** System powinien umożliwiać zapisanie komentarza lub uzasadnienia przy wybranych operacjach.
 
 Historia powinna obejmować w szczególności:
 
@@ -430,19 +479,21 @@ Historia powinna obejmować w szczególności:
 
 System powinien ograniczać możliwość nieuprawnionego modyfikowania historii operacji.
 
+Historia statusów jest częścią historii operacji, ale nie wyczerpuje jej zakresu. Rejestrowanie istotnych czynności nie powinno oznaczać konieczności zapisywania każdej drobnej zmiany danych.
+
 ### 2.16. Konfiguracja systemu
 
 System powinien umożliwiać zarządzanie podstawowymi danymi konfiguracyjnymi.
 
 #### Wymagania
 
-- **WF-095:** System powinien umożliwiać zarządzanie słownikiem rodzajów świadczeń.
-- **WF-096:** System powinien umożliwiać zarządzanie słownikiem rodzajów dokumentów.
-- **WF-097:** System powinien umożliwiać zarządzanie formularzami i ich wersjami.
-- **WF-098:** System powinien umożliwiać zarządzanie okresami świadczeń.
-- **WF-099:** System powinien umożliwiać zarządzanie budżetami.
-- **WF-100:** System powinien umożliwiać zarządzanie jednostkami organizacyjnymi.
-- **WF-101:** System powinien umożliwiać zarządzanie kontami i rolami użytkowników.
+- **WF-093:** System powinien umożliwiać zarządzanie słownikiem rodzajów świadczeń.
+- **WF-094:** System powinien umożliwiać zarządzanie słownikiem rodzajów dokumentów.
+- **WF-095:** System powinien umożliwiać zarządzanie formularzami i ich wersjami.
+- **WF-096:** System powinien umożliwiać zarządzanie okresami świadczeń.
+- **WF-097:** System powinien umożliwiać zarządzanie budżetami.
+- **WF-098:** System powinien umożliwiać zarządzanie jednostkami organizacyjnymi.
+- **WF-099:** System powinien umożliwiać zarządzanie kontami i rolami użytkowników.
 
 Dostęp do funkcji konfiguracyjnych powinien być ograniczony do uprawnionych użytkowników.
 
@@ -452,22 +503,22 @@ Dostęp do funkcji konfiguracyjnych powinien być ograniczony do uprawnionych u�
 
 Poniższe zestawienie przedstawia wstępną ocenę możliwości wykorzystania obecnego schematu bazy danych.
 
-Nie stanowi ono jeszcze decyzji o konieczności modyfikacji bazy.
+Nie stanowi ono jeszcze decyzji o konieczności modyfikacji bazy. Samo istnienie tabeli nie oznacza, że wszystkie związane z nią funkcjonalności są już zaimplementowane.
 
-| Obszar                    | Istniejące tabele                                                            | Ocena                                                                               |
-| ------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Użytkownicy i role       | `users`, `roles`, `user_roles`, `account_invitations`                 | Podstawowa obsługa kont, ról i zaproszeń jest przewidziana.                      |
-| Pracownicy                | `employees`, `departments`, `employee_assignments`                      | Dostępna jest ewidencja pracowników i przypisań organizacyjnych.                 |
-| Rodzaje świadczeń       | `benefit_types`                                                             | Dostępny model rodzajów świadczeń.                                              |
-| Okresy świadczeń        | `benefit_periods`                                                           | Dostępny model okresów i terminów składania wniosków.                          |
-| Budżety                  | `benefit_budgets`                                                           | Dostępny model budżetów.                                                         |
-| Formularze                | `benefit_form_versions`, `application_versions`                           | Możliwa obsługa wersjonowanych formularzy i danych wniosków.                     |
-| Wnioski                   | `applications`                                                              | Dostępny podstawowy model wniosków i ich statusów.                               |
-| Dokumenty                 | `document_types`, `benefit_required_documents`, `application_documents` | Dostępny model typów, wymagań i ewidencji dokumentów.                           |
-| Historia statusów        | `application_status_history`                                                | Dostępny model historii zmian statusów.                                           |
-| Dane rodzinne i dochodowe | `application_versions.form_data`                                            | Możliwe przechowywanie danych formularza; brak osobnych tabel dla tych informacji. |
-| Opinie i decyzje          | `application_status_history` oraz dane wniosku                              | Możliwa częściowa obsługa; szczegółowy model wymaga dalszej analizy.          |
-| Pożyczki                 | Brak dedykowanych tabel                                                       | Wymaga ustalenia zakresu danych potrzebnych do ewidencji.                           |
+| Obszar                    | Istniejące tabele                                                            | Ocena                                                                                                                                                                                                         |
+| ------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Użytkownicy i role       | `users`, `roles`, `user_roles`, `account_invitations`                 | Podstawowa struktura obsługi kont, ról i zaproszeń.                                                                                                                                                        |
+| Pracownicy                | `employees`, `departments`, `employee_assignments`                      | Dostępna jest ewidencja pracowników i przypisań organizacyjnych.                                                                                                                                           |
+| Rodzaje świadczeń       | `benefit_types`                                                             | Dostępny model rodzajów świadczeń.                                                                                                                                                                        |
+| Okresy świadczeń        | `benefit_periods`                                                           | Dostępny model okresów i terminów składania wniosków.                                                                                                                                                    |
+| Budżety                  | `benefit_budgets`                                                           | Dostępny model budżetów.                                                                                                                                                                                   |
+| Formularze                | `benefit_form_versions`, `application_versions`                           | Możliwa obsługa wersjonowanych formularzy i danych wniosków.                                                                                                                                               |
+| Wnioski                   | `applications`                                                              | Dostępny podstawowy model wniosków i ich statusów.                                                                                                                                                         |
+| Dokumenty                 | `document_types`, `benefit_required_documents`, `application_documents` | Dostępny model typów, wymagań i ewidencji dokumentów.                                                                                                                                                     |
+| Historia statusów        | `application_status_history`                                                | Dostępny model historii zmian statusów.                                                                                                                                                                     |
+| Dane rodzinne i dochodowe | `application_versions.form_data`                                            | Możliwe przechowywanie danych formularza dotyczących konkretnego wniosku. Obecna struktura nie zapewnia sama w sobie obsługi oświadczeń dochodowych wykorzystywanych wielokrotnie w różnych wnioskach. |
+| Opinie i decyzje          | `application_status_history` oraz dane wniosku                              | Historia statusów umożliwia rejestrowanie zmian statusu, ale nie stanowi pełnej ewidencji opinii Komisji ani decyzji. Szczegółowy model wymaga dalszej analizy.                                          |
+| Pożyczki                 | Brak dedykowanych tabel                                                       | Wymaga ustalenia zakresu danych potrzebnych do podstawowej ewidencji.                                                                                                                                         |
 
 ### 3.1. Wnioski z analizy
 
@@ -484,7 +535,19 @@ Szczególnie istotne są:
 - `benefit_periods` — okresy składania wniosków;
 - `benefit_budgets` — budżety.
 
-Nie należy automatycznie tworzyć nowych tabel dla wszystkich informacji występujących w regulaminie. W pierwszej kolejności należy sprawdzić, czy dane mogą być przechowywane w istniejących, wersjonowanych formularzach.
+Nie należy automatycznie tworzyć nowych tabel dla wszystkich informacji występujących w regulaminie.
+
+W pierwszej kolejności należy sprawdzić, czy dane mogą być przechowywane w istniejących, wersjonowanych formularzach oraz czy istniejące tabele zapewniają odpowiednią możliwość ich ewidencjonowania.
+
+Szczególnej analizy wymagają:
+
+- przechowywanie kwoty ostatecznie przyznanego świadczenia, odrębnej od kwoty wnioskowanej;
+- ewidencjonowanie opinii Komisji i decyzji osób uprawnionych;
+- przechowywanie informacji o poręczycielach i podstawowych warunkach pożyczek;
+- rejestrowanie istotnych operacji wykraczających poza zmianę statusu wniosku;
+- przechowywanie oświadczeń dochodowych obowiązujących przez określony okres i wykorzystywanych przy różnych wnioskach.
+
+Szczegółowe decyzje dotyczące zmian schematu powinny zostać podjęte po zakończeniu analizy wymagań.
 
 ---
 
@@ -501,14 +564,14 @@ Na podstawie wymagań funkcjonalnych przewiduje się następujące podstawowe wi
 - zmiana danych konta;
 - wylogowanie.
 
-##### Widok katalogu świadczeń i formularzy (publiczny)
+#### Widok katalogu świadczeń i formularzy (publiczny)
 
 Dostępny bez logowania. Umożliwia:
 
-* przegląd dostępnych rodzajów świadczeń;
-* zapoznanie się z formularzami wymaganymi dla poszczególnych świadczeń;
-* podgląd wymaganej dokumentacji i załączników;
-* zapoznanie się z podstawowymi warunkami i terminami składania wniosków.
+- przegląd dostępnych rodzajów świadczeń;
+- zapoznanie się z formularzami wymaganymi dla poszczególnych świadczeń;
+- podgląd wymaganej dokumentacji i załączników;
+- zapoznanie się z podstawowymi warunkami i terminami składania wniosków.
 
 Widok ma charakter informacyjny. Nie umożliwia składania wniosków ani dostępu do danych osobowych innych użytkowników.
 
@@ -522,7 +585,11 @@ Widok ma charakter informacyjny. Nie umożliwia składania wniosków ani dostęp
 - informacje o wymaganych dokumentach;
 - informacje o statusie i wyniku rozpatrzenia sprawy.
 
+
+
 ### 4.3. Panel Komisji i osób upoważnionych
+
+#### Panel Komisji
 
 - lista wniosków;
 - filtrowanie i wyszukiwanie wniosków;
@@ -531,6 +598,11 @@ Widok ma charakter informacyjny. Nie umożliwia składania wniosków ani dostęp
 - ewidencja dokumentów;
 - weryfikacja kompletności;
 - zapisanie uwag i opinii;
+- przegląd historii wniosku.
+
+#### Widok osoby upoważnionej do podejmowania decyzji
+
+- przegląd wniosków wraz z opiniami Komisji;
 - zapisanie decyzji i jej uzasadnienia;
 - przegląd historii wniosku.
 
@@ -544,24 +616,27 @@ Widok ma charakter informacyjny. Nie umożliwia składania wniosków ani dostęp
 - zarządzanie formularzami;
 - zarządzanie dokumentami wymaganymi;
 - zarządzanie budżetami;
+- zarządzanie jednostkami organizacyjnymi;
 - przegląd podstawowych danych ewidencyjnych.
 
 ---
 
 ## 5. Uwagi i kwestie wymagające dalszej analizy
 
+
 Poniższe zagadnienia nie powinny być traktowane jako zatwierdzone wymagania implementacyjne bez wcześniejszego sprawdzenia dokumentacji i istniejącego modelu.
 
 1. Dokładny wzór obliczania dochodu określony w załączniku nr 7 do regulaminu.
 2. Zakres danych dotyczących członków rodziny i wspólnego gospodarstwa domowego.
 3. Sposób przechowywania informacji o dochodach z różnych źródeł.
-4. Szczegółowa obsługa pożyczek mieszkaniowych i poręczycieli.
-5. Sposób ewidencjonowania opinii Komisji i decyzji Kanclerza.
-6. Sposób rejestrowania informacji o wypłacie świadczenia.
-7. Zakres raportów potrzebnych Komisji i Kwesturze.
-8. Zakres danych, które mogą być widoczne dla poszczególnych ról.
-9. Sposób obsługi dokumentów przedstawianych wyłącznie do wglądu.
-10. Sposób przechowywania i ograniczania dostępu do danych szczególnych kategorii, w tym danych dotyczących zdrowia.
+4. Sposób przechowywania oświadczeń dochodowych obowiązujących przez określony okres.
+5. Zakres danych wymaganych do ewidencji pożyczek mieszkaniowych, w tym informacje o poręczycielach, warunkach umowy i ewentualnych danych dodatkowych.
+6. Sposób ewidencjonowania opinii Komisji i decyzji Kanclerza.
+7. Sposób rejestrowania informacji o wypłacie świadczenia.
+8. Zakres raportów potrzebnych Komisji i Kwesturze.
+9. Zakres danych, które mogą być widoczne dla poszczególnych ról.
+10. Sposób obsługi dokumentów przedstawianych wyłącznie do wglądu.
+11. Sposób przechowywania i ograniczania dostępu do danych szczególnych kategorii, w tym danych dotyczących zdrowia.
 
 Rozwiązania techniczne powinny zostać dobrane po zakończeniu analizy wymagań i porównaniu ich z istniejącym schematem bazy.
 

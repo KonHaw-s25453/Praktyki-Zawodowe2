@@ -1,647 +1,495 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Lis 25, 2026 at 09:28 PM
--- Wersja serwera: 10.4.32-MariaDB
--- Wersja PHP: 8.2.12
+CREATE DATABASE IF NOT EXISTS `fundusz_socjalny`
+  DEFAULT CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
-
---
--- Database: `fundusz_socjalny`
---
-CREATE DATABASE IF NOT EXISTS `fundusz_socjalny` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `fundusz_socjalny`;
 
--- --------------------------------------------------------
+SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';
+SET time_zone = '+00:00';
 
---
--- Struktura tabeli dla tabeli `account_invitations`
---
-
-CREATE TABLE `account_invitations` (
-  `invitation_id` bigint(20) UNSIGNED NOT NULL,
-  `user_id` bigint(20) UNSIGNED NOT NULL,
-  `token_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `expires_at` datetime NOT NULL,
-  `used_at` datetime DEFAULT NULL,
-  `revoked_at` datetime DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `invited_by` bigint(20) UNSIGNED DEFAULT NULL
-) ;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `applications`
---
-
-CREATE TABLE `applications` (
-  `application_id` bigint(20) UNSIGNED NOT NULL,
-  `employee_id` bigint(20) UNSIGNED NOT NULL,
-  `benefit_period_id` bigint(20) UNSIGNED NOT NULL,
-  `current_status` varchar(30) NOT NULL DEFAULT 'DRAFT',
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `submitted_at` datetime DEFAULT NULL
-) ;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `application_documents`
---
-
-CREATE TABLE `application_documents` (
-  `application_document_id` bigint(20) UNSIGNED NOT NULL,
-  `application_id` bigint(20) UNSIGNED NOT NULL,
-  `requirement_id` bigint(20) UNSIGNED NOT NULL,
-  `document_status` varchar(20) NOT NULL DEFAULT 'PENDING',
-  `delivered_at` datetime DEFAULT NULL,
-  `recorded_by` bigint(20) UNSIGNED DEFAULT NULL,
-  `verified_at` datetime DEFAULT NULL,
-  `verified_by` bigint(20) UNSIGNED DEFAULT NULL,
-  `notes` text DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `application_status_history`
---
-
-CREATE TABLE `application_status_history` (
-  `history_id` bigint(20) UNSIGNED NOT NULL,
-  `application_id` bigint(20) UNSIGNED NOT NULL,
-  `previous_status` varchar(30) DEFAULT NULL,
-  `new_status` varchar(30) NOT NULL,
-  `changed_by` bigint(20) UNSIGNED DEFAULT NULL,
-  `changed_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `comment` text DEFAULT NULL
-) ;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `application_versions`
---
-
-CREATE TABLE `application_versions` (
-  `application_version_id` bigint(20) UNSIGNED NOT NULL,
-  `application_id` bigint(20) UNSIGNED NOT NULL,
-  `form_version_id` bigint(20) UNSIGNED NOT NULL,
-  `version_no` int(10) UNSIGNED NOT NULL,
-  `form_data` longtext NOT NULL,
-  `requested_amount` decimal(12,2) DEFAULT NULL,
-  `created_by` bigint(20) UNSIGNED NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `submitted_at` datetime DEFAULT NULL
-) ;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `benefit_budgets`
---
-
-CREATE TABLE `benefit_budgets` (
-  `budget_id` bigint(20) UNSIGNED NOT NULL,
-  `benefit_period_id` bigint(20) UNSIGNED NOT NULL,
-  `budget_amount` decimal(12,2) NOT NULL,
-  `warning_threshold_percent` decimal(5,2) NOT NULL DEFAULT 80.00,
-  `notes` text DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `benefit_form_versions`
---
-
-CREATE TABLE `benefit_form_versions` (
-  `form_version_id` bigint(20) UNSIGNED NOT NULL,
-  `benefit_type_id` bigint(20) UNSIGNED NOT NULL,
-  `version_no` int(10) UNSIGNED NOT NULL DEFAULT 1,
-  `schema_json` longtext NOT NULL,
-  `valid_from` date NOT NULL,
-  `valid_to` date DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `created_by` bigint(20) UNSIGNED DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp()
-) ;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `benefit_periods`
---
-
-CREATE TABLE `benefit_periods` (
-  `benefit_period_id` bigint(20) UNSIGNED NOT NULL,
-  `benefit_type_id` bigint(20) UNSIGNED NOT NULL,
-  `period_code` varchar(50) NOT NULL,
-  `period_name` varchar(150) NOT NULL,
-  `start_date` date NOT NULL,
-  `end_date` date NOT NULL,
-  `benefit_date` date DEFAULT NULL,
-  `application_open_at` datetime DEFAULT NULL,
-  `application_close_at` datetime DEFAULT NULL,
-  `period_status` varchar(20) NOT NULL DEFAULT 'DRAFT',
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `benefit_required_documents`
---
-
-CREATE TABLE `benefit_required_documents` (
-  `requirement_id` bigint(20) UNSIGNED NOT NULL,
-  `benefit_type_id` bigint(20) UNSIGNED NOT NULL,
-  `document_type_id` bigint(20) UNSIGNED NOT NULL,
-  `version_no` int(10) UNSIGNED NOT NULL DEFAULT 1,
-  `is_required` tinyint(1) NOT NULL DEFAULT 1,
-  `valid_from` date NOT NULL,
-  `valid_to` date DEFAULT NULL,
-  `instructions` text DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp()
-) ;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `benefit_types`
---
-
-CREATE TABLE `benefit_types` (
-  `benefit_type_id` bigint(20) UNSIGNED NOT NULL,
-  `benefit_code` varchar(50) NOT NULL,
-  `benefit_name` varchar(150) NOT NULL,
-  `description` text DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `departments`
---
-
-CREATE TABLE `departments` (
-  `department_id` bigint(20) UNSIGNED NOT NULL,
-  `department_name` varchar(150) NOT NULL,
-  `parent_department_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `document_types`
---
-
-CREATE TABLE `document_types` (
-  `document_type_id` bigint(20) UNSIGNED NOT NULL,
-  `document_code` varchar(50) NOT NULL,
-  `document_name` varchar(150) NOT NULL,
-  `description` text DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `employees`
---
-
-CREATE TABLE `employees` (
-  `employee_id` bigint(20) UNSIGNED NOT NULL,
-  `user_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `first_name` varchar(100) NOT NULL,
-  `last_name` varchar(100) NOT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `employee_assignments`
---
-
-CREATE TABLE `employee_assignments` (
-  `assignment_id` bigint(20) UNSIGNED NOT NULL,
-  `employee_id` bigint(20) UNSIGNED NOT NULL,
-  `department_id` bigint(20) UNSIGNED NOT NULL,
-  `position_name` varchar(150) DEFAULT NULL,
-  `start_date` date NOT NULL,
-  `end_date` date DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp()
-) ;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `roles`
---
-
-CREATE TABLE `roles` (
-  `role_id` bigint(20) UNSIGNED NOT NULL,
-  `role_code` varchar(50) NOT NULL,
-  `role_name` varchar(100) NOT NULL,
-  `description` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `users`
---
+-- ============================================================
+-- 1. Tabele niezależne
+-- ============================================================
 
 CREATE TABLE `users` (
-  `user_id` bigint(20) UNSIGNED NOT NULL,
-  `username` varchar(100) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `password_hash` varchar(255) DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `is_activated` tinyint(1) NOT NULL DEFAULT 0,
-  `activated_at` datetime DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ;
-
--- --------------------------------------------------------
-
---
--- Struktura tabeli dla tabeli `user_roles`
---
-
-CREATE TABLE `user_roles` (
-  `user_id` bigint(20) UNSIGNED NOT NULL,
-  `role_id` bigint(20) UNSIGNED NOT NULL,
-  `assigned_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `assigned_by` bigint(20) UNSIGNED DEFAULT NULL
+  `user_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `username` VARCHAR(100) NOT NULL,
+  `email` VARCHAR(255) NOT NULL,
+  `password_hash` VARCHAR(255) DEFAULT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `is_activated` TINYINT(1) NOT NULL DEFAULT 0,
+  `activated_at` DATETIME DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`user_id`),
+  UNIQUE KEY `uq_users_username` (`username`),
+  UNIQUE KEY `uq_users_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla zrzutów tabel
---
+CREATE TABLE `roles` (
+  `role_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `role_code` VARCHAR(50) NOT NULL,
+  `role_name` VARCHAR(100) NOT NULL,
+  `description` TEXT DEFAULT NULL,
+  PRIMARY KEY (`role_id`),
+  UNIQUE KEY `uq_roles_role_code` (`role_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla tabeli `account_invitations`
---
-ALTER TABLE `account_invitations`
-  ADD PRIMARY KEY (`invitation_id`),
-  ADD UNIQUE KEY `uq_account_invitations_token_hash` (`token_hash`),
-  ADD KEY `idx_account_invitations_user_id` (`user_id`),
-  ADD KEY `idx_account_invitations_expires_at` (`expires_at`),
-  ADD KEY `idx_account_invitations_invited_by` (`invited_by`);
+CREATE TABLE `departments` (
+  `department_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `department_name` VARCHAR(150) NOT NULL,
+  `parent_department_id` BIGINT UNSIGNED DEFAULT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`department_id`),
+  KEY `idx_departments_parent_id` (`parent_department_id`),
+  KEY `idx_departments_name` (`department_name`),
+  CONSTRAINT `fk_departments_parent`
+    FOREIGN KEY (`parent_department_id`)
+    REFERENCES `departments` (`department_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla tabeli `applications`
---
-ALTER TABLE `applications`
-  ADD PRIMARY KEY (`application_id`),
-  ADD KEY `idx_applications_employee` (`employee_id`),
-  ADD KEY `idx_applications_period` (`benefit_period_id`),
-  ADD KEY `idx_applications_status` (`current_status`),
-  ADD KEY `idx_applications_employee_status` (`employee_id`,`current_status`);
+CREATE TABLE `benefit_types` (
+  `benefit_type_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `benefit_code` VARCHAR(50) NOT NULL,
+  `benefit_name` VARCHAR(150) NOT NULL,
+  `description` TEXT DEFAULT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`benefit_type_id`),
+  UNIQUE KEY `uq_benefit_types_code` (`benefit_code`),
+  KEY `idx_benefit_types_name` (`benefit_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla tabeli `application_documents`
---
-ALTER TABLE `application_documents`
-  ADD PRIMARY KEY (`application_document_id`),
-  ADD UNIQUE KEY `uq_application_document_requirement` (`application_id`,`requirement_id`),
-  ADD KEY `idx_application_documents_status` (`document_status`),
-  ADD KEY `idx_application_documents_recorder` (`recorded_by`),
-  ADD KEY `idx_application_documents_verifier` (`verified_by`),
-  ADD KEY `fk_application_documents_requirement` (`requirement_id`);
+CREATE TABLE `document_types` (
+  `document_type_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `document_code` VARCHAR(50) NOT NULL,
+  `document_name` VARCHAR(150) NOT NULL,
+  `description` TEXT DEFAULT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`document_type_id`),
+  UNIQUE KEY `uq_document_types_code` (`document_code`),
+  KEY `idx_document_types_name` (`document_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla tabeli `application_status_history`
---
-ALTER TABLE `application_status_history`
-  ADD PRIMARY KEY (`history_id`),
-  ADD KEY `idx_application_history_application` (`application_id`,`changed_at`),
-  ADD KEY `idx_application_history_user` (`changed_by`);
+-- ============================================================
+-- 2. Użytkownicy, pracownicy i struktura organizacyjna
+-- ============================================================
 
---
--- Indeksy dla tabeli `application_versions`
---
-ALTER TABLE `application_versions`
-  ADD PRIMARY KEY (`application_version_id`),
-  ADD UNIQUE KEY `uq_application_version` (`application_id`,`version_no`),
-  ADD KEY `idx_application_versions_form` (`form_version_id`),
-  ADD KEY `idx_application_versions_user` (`created_by`);
+CREATE TABLE `employees` (
+  `employee_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT UNSIGNED DEFAULT NULL,
+  `first_name` VARCHAR(100) NOT NULL,
+  `last_name` VARCHAR(100) NOT NULL,
+  `eligibility_category` ENUM('EMPLOYEE','RETIREE','PENSIONER') NOT NULL DEFAULT 'EMPLOYEE',
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`employee_id`),
+  UNIQUE KEY `uq_employees_user_id` (`user_id`),
+  KEY `idx_employees_last_first_name` (`last_name`, `first_name`),
+  CONSTRAINT `fk_employees_user`
+    FOREIGN KEY (`user_id`)
+    REFERENCES `users` (`user_id`)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla tabeli `benefit_budgets`
---
-ALTER TABLE `benefit_budgets`
-  ADD PRIMARY KEY (`budget_id`),
-  ADD UNIQUE KEY `uq_benefit_budgets_period` (`benefit_period_id`);
+CREATE TABLE `user_roles` (
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `role_id` BIGINT UNSIGNED NOT NULL,
+  `assigned_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `assigned_by` BIGINT UNSIGNED DEFAULT NULL,
+  PRIMARY KEY (`user_id`, `role_id`),
+  KEY `idx_user_roles_role_id` (`role_id`),
+  KEY `idx_user_roles_assigned_by` (`assigned_by`),
+  CONSTRAINT `fk_user_roles_assigned_by`
+    FOREIGN KEY (`assigned_by`)
+    REFERENCES `users` (`user_id`)
+    ON DELETE SET NULL,
+  CONSTRAINT `fk_user_roles_role`
+    FOREIGN KEY (`role_id`)
+    REFERENCES `roles` (`role_id`),
+  CONSTRAINT `fk_user_roles_user`
+    FOREIGN KEY (`user_id`)
+    REFERENCES `users` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla tabeli `benefit_form_versions`
---
-ALTER TABLE `benefit_form_versions`
-  ADD PRIMARY KEY (`form_version_id`),
-  ADD UNIQUE KEY `uq_benefit_form_version` (`benefit_type_id`,`version_no`),
-  ADD KEY `idx_benefit_form_dates` (`benefit_type_id`,`valid_from`,`valid_to`),
-  ADD KEY `fk_benefit_form_versions_user` (`created_by`);
+CREATE TABLE `account_invitations` (
+  `invitation_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `token_hash` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `expires_at` DATETIME NOT NULL,
+  `used_at` DATETIME DEFAULT NULL,
+  `revoked_at` DATETIME DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `invited_by` BIGINT UNSIGNED DEFAULT NULL,
+  PRIMARY KEY (`invitation_id`),
+  UNIQUE KEY `uq_account_invitations_token_hash` (`token_hash`),
+  KEY `idx_account_invitations_user_id` (`user_id`),
+  KEY `idx_account_invitations_expires_at` (`expires_at`),
+  KEY `idx_account_invitations_invited_by` (`invited_by`),
+  CONSTRAINT `fk_account_invitations_invited_by`
+    FOREIGN KEY (`invited_by`)
+    REFERENCES `users` (`user_id`)
+    ON DELETE SET NULL,
+  CONSTRAINT `fk_account_invitations_user`
+    FOREIGN KEY (`user_id`)
+    REFERENCES `users` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla tabeli `benefit_periods`
---
-ALTER TABLE `benefit_periods`
-  ADD PRIMARY KEY (`benefit_period_id`),
-  ADD UNIQUE KEY `uq_benefit_period_code` (`benefit_type_id`,`period_code`),
-  ADD KEY `idx_benefit_period_status` (`period_status`),
-  ADD KEY `idx_benefit_period_dates` (`start_date`,`end_date`);
+CREATE TABLE `employee_assignments` (
+  `assignment_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `employee_id` BIGINT UNSIGNED NOT NULL,
+  `department_id` BIGINT UNSIGNED NOT NULL,
+  `position_name` VARCHAR(150) DEFAULT NULL,
+  `start_date` DATE NOT NULL,
+  `end_date` DATE DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`assignment_id`),
+  KEY `idx_employee_assignments_employee` (`employee_id`),
+  KEY `idx_employee_assignments_department` (`department_id`),
+  KEY `idx_employee_assignments_dates` (`start_date`, `end_date`),
+  CONSTRAINT `fk_employee_assignments_department`
+    FOREIGN KEY (`department_id`)
+    REFERENCES `departments` (`department_id`),
+  CONSTRAINT `fk_employee_assignments_employee`
+    FOREIGN KEY (`employee_id`)
+    REFERENCES `employees` (`employee_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla tabeli `benefit_required_documents`
---
-ALTER TABLE `benefit_required_documents`
-  ADD PRIMARY KEY (`requirement_id`),
-  ADD UNIQUE KEY `uq_benefit_document_version` (`benefit_type_id`,`document_type_id`,`version_no`),
-  ADD KEY `idx_benefit_required_documents_document` (`document_type_id`),
-  ADD KEY `idx_benefit_required_documents_dates` (`valid_from`,`valid_to`);
+-- ============================================================
+-- 3. Rodzaje świadczeń, okresy, budżety, formularze i dokumenty
+-- ============================================================
 
---
--- Indeksy dla tabeli `benefit_types`
---
-ALTER TABLE `benefit_types`
-  ADD PRIMARY KEY (`benefit_type_id`),
-  ADD UNIQUE KEY `uq_benefit_types_code` (`benefit_code`),
-  ADD KEY `idx_benefit_types_name` (`benefit_name`);
+CREATE TABLE `benefit_periods` (
+  `benefit_period_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `benefit_type_id` BIGINT UNSIGNED NOT NULL,
+  `period_code` VARCHAR(50) NOT NULL,
+  `period_name` VARCHAR(150) NOT NULL,
+  `start_date` DATE NOT NULL,
+  `end_date` DATE NOT NULL,
+  `benefit_date` DATE DEFAULT NULL,
+  `application_open_at` DATETIME DEFAULT NULL,
+  `application_close_at` DATETIME DEFAULT NULL,
+  `period_status` ENUM('DRAFT','OPEN','CLOSED','ARCHIVED') NOT NULL DEFAULT 'DRAFT',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`benefit_period_id`),
+  UNIQUE KEY `uq_benefit_period_code` (`benefit_type_id`, `period_code`),
+  KEY `idx_benefit_period_status` (`period_status`),
+  KEY `idx_benefit_period_dates` (`start_date`, `end_date`),
+  CONSTRAINT `fk_benefit_periods_type`
+    FOREIGN KEY (`benefit_type_id`)
+    REFERENCES `benefit_types` (`benefit_type_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla tabeli `departments`
---
-ALTER TABLE `departments`
-  ADD PRIMARY KEY (`department_id`),
-  ADD KEY `idx_departments_parent_id` (`parent_department_id`),
-  ADD KEY `idx_departments_name` (`department_name`);
+CREATE TABLE `benefit_budgets` (
+  `budget_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `benefit_period_id` BIGINT UNSIGNED NOT NULL,
+  `budget_amount` DECIMAL(12,2) NOT NULL,
+  `warning_threshold_percent` DECIMAL(5,2) NOT NULL DEFAULT 80.00,
+  `notes` TEXT DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`budget_id`),
+  UNIQUE KEY `uq_benefit_budgets_period` (`benefit_period_id`),
+  CONSTRAINT `fk_benefit_budgets_period`
+    FOREIGN KEY (`benefit_period_id`)
+    REFERENCES `benefit_periods` (`benefit_period_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla tabeli `document_types`
---
-ALTER TABLE `document_types`
-  ADD PRIMARY KEY (`document_type_id`),
-  ADD UNIQUE KEY `uq_document_types_code` (`document_code`),
-  ADD KEY `idx_document_types_name` (`document_name`);
+CREATE TABLE `benefit_form_versions` (
+  `form_version_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `benefit_type_id` BIGINT UNSIGNED NOT NULL,
+  `version_no` INT UNSIGNED NOT NULL DEFAULT 1,
+  `schema_json` LONGTEXT NOT NULL,
+  `valid_from` DATE NOT NULL,
+  `valid_to` DATE DEFAULT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_by` BIGINT UNSIGNED DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`form_version_id`),
+  UNIQUE KEY `uq_benefit_form_version` (`benefit_type_id`, `version_no`),
+  KEY `idx_benefit_form_dates` (`benefit_type_id`, `valid_from`, `valid_to`),
+  KEY `fk_benefit_form_versions_user` (`created_by`),
+  CONSTRAINT `fk_benefit_form_versions_benefit`
+    FOREIGN KEY (`benefit_type_id`)
+    REFERENCES `benefit_types` (`benefit_type_id`)
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_benefit_form_versions_user`
+    FOREIGN KEY (`created_by`)
+    REFERENCES `users` (`user_id`)
+    ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla tabeli `employees`
---
-ALTER TABLE `employees`
-  ADD PRIMARY KEY (`employee_id`),
-  ADD UNIQUE KEY `uq_employees_user_id` (`user_id`),
-  ADD KEY `idx_employees_last_first_name` (`last_name`,`first_name`);
+CREATE TABLE `benefit_required_documents` (
+  `requirement_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `benefit_type_id` BIGINT UNSIGNED NOT NULL,
+  `document_type_id` BIGINT UNSIGNED NOT NULL,
+  `version_no` INT UNSIGNED NOT NULL DEFAULT 1,
+  `is_required` TINYINT(1) NOT NULL DEFAULT 1,
+  `valid_from` DATE NOT NULL,
+  `valid_to` DATE DEFAULT NULL,
+  `instructions` TEXT DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`requirement_id`),
+  UNIQUE KEY `uq_benefit_document_version` (`benefit_type_id`, `document_type_id`, `version_no`),
+  KEY `idx_benefit_required_documents_document` (`document_type_id`),
+  KEY `idx_benefit_required_documents_dates` (`valid_from`, `valid_to`),
+  CONSTRAINT `fk_benefit_required_documents_benefit`
+    FOREIGN KEY (`benefit_type_id`)
+    REFERENCES `benefit_types` (`benefit_type_id`),
+  CONSTRAINT `fk_benefit_required_documents_document`
+    FOREIGN KEY (`document_type_id`)
+    REFERENCES `document_types` (`document_type_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla tabeli `employee_assignments`
---
-ALTER TABLE `employee_assignments`
-  ADD PRIMARY KEY (`assignment_id`),
-  ADD KEY `idx_employee_assignments_employee` (`employee_id`),
-  ADD KEY `idx_employee_assignments_department` (`department_id`),
-  ADD KEY `idx_employee_assignments_dates` (`start_date`,`end_date`);
+-- ============================================================
+-- 4. Oświadczenia o sytuacji dochodowej
+-- ============================================================
 
---
--- Indeksy dla tabeli `roles`
---
-ALTER TABLE `roles`
-  ADD PRIMARY KEY (`role_id`),
-  ADD UNIQUE KEY `uq_roles_role_code` (`role_code`);
+CREATE TABLE `income_declarations` (
+  `income_declaration_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `employee_id` BIGINT UNSIGNED NOT NULL,
+  `income_basis` ENUM('PREVIOUS_CALENDAR_YEAR','PREVIOUS_MONTH') NOT NULL,
+  `reference_period_start` DATE NOT NULL,
+  `reference_period_end` DATE NOT NULL,
+  `submitted_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `valid_from` DATE NOT NULL,
+  `valid_to` DATE DEFAULT NULL,
+  `household_size` INT UNSIGNED NOT NULL,
+  `declared_income_data` LONGTEXT NOT NULL,
+  `calculated_income_per_person` DECIMAL(12,2) DEFAULT NULL,
+  `verification_status` ENUM('NOT_REQUESTED','REQUESTED','VERIFIED','REJECTED')
+      NOT NULL DEFAULT 'NOT_REQUESTED',
+  `verification_requested_at` DATETIME DEFAULT NULL,
+  `verification_notes` TEXT DEFAULT NULL,
+  `verified_by` BIGINT UNSIGNED DEFAULT NULL,
+  `verified_at` DATETIME DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`income_declaration_id`),
+  KEY `idx_income_declarations_employee` (`employee_id`),
+  KEY `idx_income_declarations_validity` (`valid_from`, `valid_to`),
+  KEY `idx_income_declarations_verification` (`verification_status`),
+  KEY `idx_income_declarations_verifier` (`verified_by`),
+  CONSTRAINT `fk_income_declarations_employee`
+    FOREIGN KEY (`employee_id`)
+    REFERENCES `employees` (`employee_id`)
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_income_declarations_verifier`
+    FOREIGN KEY (`verified_by`)
+    REFERENCES `users` (`user_id`)
+    ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indeksy dla tabeli `users`
---
-ALTER TABLE `users`
-  ADD PRIMARY KEY (`user_id`),
-  ADD UNIQUE KEY `uq_users_username` (`username`),
-  ADD UNIQUE KEY `uq_users_email` (`email`);
+-- ============================================================
+-- 5. Wnioski i ich wersje
+-- ============================================================
 
---
--- Indeksy dla tabeli `user_roles`
---
-ALTER TABLE `user_roles`
-  ADD PRIMARY KEY (`user_id`,`role_id`),
-  ADD KEY `idx_user_roles_role_id` (`role_id`),
-  ADD KEY `idx_user_roles_assigned_by` (`assigned_by`);
+CREATE TABLE `applications` (
+  `application_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `employee_id` BIGINT UNSIGNED NOT NULL,
+  `benefit_period_id` BIGINT UNSIGNED NOT NULL,
+  `income_declaration_id` BIGINT UNSIGNED DEFAULT NULL,
+  `current_status` VARCHAR(30) NOT NULL DEFAULT 'DRAFT',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `submitted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`application_id`),
+  KEY `idx_applications_employee` (`employee_id`),
+  KEY `idx_applications_period` (`benefit_period_id`),
+  KEY `idx_applications_status` (`current_status`),
+  KEY `idx_applications_employee_status` (`employee_id`, `current_status`),
+  KEY `idx_applications_income_declaration` (`income_declaration_id`),
+  CONSTRAINT `fk_applications_employee`
+    FOREIGN KEY (`employee_id`)
+    REFERENCES `employees` (`employee_id`)
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_applications_period`
+    FOREIGN KEY (`benefit_period_id`)
+    REFERENCES `benefit_periods` (`benefit_period_id`)
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_applications_income_declaration`
+    FOREIGN KEY (`income_declaration_id`)
+    REFERENCES `income_declarations` (`income_declaration_id`)
+    ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- AUTO_INCREMENT for dumped tables
---
+CREATE TABLE `application_versions` (
+  `application_version_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `application_id` BIGINT UNSIGNED NOT NULL,
+  `form_version_id` BIGINT UNSIGNED NOT NULL,
+  `version_no` INT UNSIGNED NOT NULL,
+  `form_data` LONGTEXT NOT NULL,
+  `requested_amount` DECIMAL(12,2) DEFAULT NULL,
+  `created_by` BIGINT UNSIGNED NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `submitted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`application_version_id`),
+  UNIQUE KEY `uq_application_version` (`application_id`, `version_no`),
+  KEY `idx_application_versions_form` (`form_version_id`),
+  KEY `idx_application_versions_user` (`created_by`),
+  CONSTRAINT `fk_application_versions_application`
+    FOREIGN KEY (`application_id`)
+    REFERENCES `applications` (`application_id`)
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_application_versions_form`
+    FOREIGN KEY (`form_version_id`)
+    REFERENCES `benefit_form_versions` (`form_version_id`)
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_application_versions_user`
+    FOREIGN KEY (`created_by`)
+    REFERENCES `users` (`user_id`)
+    ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- AUTO_INCREMENT for table `account_invitations`
---
-ALTER TABLE `account_invitations`
-  MODIFY `invitation_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+-- ============================================================
+-- 6. Dokumenty przedstawione w związku z wnioskiem
+-- ============================================================
 
---
--- AUTO_INCREMENT for table `applications`
---
-ALTER TABLE `applications`
-  MODIFY `application_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+CREATE TABLE `application_documents` (
+  `application_document_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `application_id` BIGINT UNSIGNED NOT NULL,
+  `requirement_id` BIGINT UNSIGNED NOT NULL,
+  `document_status` VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+  `presentation_type` ENUM('DELIVERED','SHOWN') DEFAULT NULL,
+  `presented_at` DATETIME DEFAULT NULL,
+  `recorded_by` BIGINT UNSIGNED DEFAULT NULL,
+  `verified_at` DATETIME DEFAULT NULL,
+  `verified_by` BIGINT UNSIGNED DEFAULT NULL,
+  `notes` TEXT DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`application_document_id`),
+  UNIQUE KEY `uq_application_document_requirement` (`application_id`, `requirement_id`),
+  KEY `idx_application_documents_status` (`document_status`),
+  KEY `idx_application_documents_recorder` (`recorded_by`),
+  KEY `idx_application_documents_verifier` (`verified_by`),
+  KEY `idx_application_documents_requirement` (`requirement_id`),
+  CONSTRAINT `fk_application_documents_application`
+    FOREIGN KEY (`application_id`)
+    REFERENCES `applications` (`application_id`)
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_application_documents_recorder`
+    FOREIGN KEY (`recorded_by`)
+    REFERENCES `users` (`user_id`)
+    ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_application_documents_requirement`
+    FOREIGN KEY (`requirement_id`)
+    REFERENCES `benefit_required_documents` (`requirement_id`)
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_application_documents_verifier`
+    FOREIGN KEY (`verified_by`)
+    REFERENCES `users` (`user_id`)
+    ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- AUTO_INCREMENT for table `application_documents`
---
-ALTER TABLE `application_documents`
-  MODIFY `application_document_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+-- ============================================================
+-- 7. Historia, opinie i decyzje
+-- ============================================================
 
---
--- AUTO_INCREMENT for table `application_status_history`
---
-ALTER TABLE `application_status_history`
-  MODIFY `history_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+CREATE TABLE `application_history` (
+  `history_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `application_id` BIGINT UNSIGNED NOT NULL,
+  `operation_type` ENUM(
+    'APPLICATION_CREATED',
+    'APPLICATION_SUBMITTED',
+    'STATUS_CHANGED',
+    'DOCUMENT_RECORDED',
+    'DOCUMENT_VERIFIED',
+    'APPLICATION_REVIEWED',
+    'DECISION_RECORDED',
+    'AWARDED_AMOUNT_CHANGED'
+  ) NOT NULL,
+  `previous_status` VARCHAR(30) DEFAULT NULL,
+  `new_status` VARCHAR(30) DEFAULT NULL,
+  `performed_by` BIGINT UNSIGNED DEFAULT NULL,
+  `performed_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `comment` TEXT DEFAULT NULL,
+  PRIMARY KEY (`history_id`),
+  KEY `idx_application_history_application` (`application_id`, `performed_at`),
+  KEY `idx_application_history_user` (`performed_by`),
+  CONSTRAINT `fk_application_history_application`
+    FOREIGN KEY (`application_id`)
+    REFERENCES `applications` (`application_id`)
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_application_history_user`
+    FOREIGN KEY (`performed_by`)
+    REFERENCES `users` (`user_id`)
+    ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- AUTO_INCREMENT for table `application_versions`
---
-ALTER TABLE `application_versions`
-  MODIFY `application_version_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+CREATE TABLE `application_reviews` (
+  `review_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `application_id` BIGINT UNSIGNED NOT NULL,
+  `review_type` ENUM('FORMAL','MERITS','COMMISSION_OPINION') NOT NULL,
+  `review_result` ENUM('POSITIVE','NEGATIVE','REQUIRES_COMPLETION','NEUTRAL') NOT NULL,
+  `notes` TEXT DEFAULT NULL,
+  `reviewed_by` BIGINT UNSIGNED DEFAULT NULL,
+  `reviewed_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`review_id`),
+  KEY `idx_application_reviews_application` (`application_id`),
+  KEY `idx_application_reviews_reviewer` (`reviewed_by`),
+  CONSTRAINT `fk_application_reviews_application`
+    FOREIGN KEY (`application_id`)
+    REFERENCES `applications` (`application_id`)
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_application_reviews_reviewer`
+    FOREIGN KEY (`reviewed_by`)
+    REFERENCES `users` (`user_id`)
+    ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- AUTO_INCREMENT for table `benefit_budgets`
---
-ALTER TABLE `benefit_budgets`
-  MODIFY `budget_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+CREATE TABLE `application_decisions` (
+  `decision_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `application_id` BIGINT UNSIGNED NOT NULL,
+  `decision_result` ENUM('APPROVED','REJECTED') NOT NULL,
+  `granted_amount` DECIMAL(12,2) DEFAULT NULL,
+  `decision_date` DATE NOT NULL,
+  `decided_by` BIGINT UNSIGNED DEFAULT NULL,
+  `refusal_reason` TEXT DEFAULT NULL,
+  `notified_at` DATETIME DEFAULT NULL,
+  `reconsideration_received_at` DATETIME DEFAULT NULL,
+  `reconsideration_outcome` ENUM('UPHELD','CHANGED','REVOKED') DEFAULT NULL,
+  `reconsideration_decided_at` DATETIME DEFAULT NULL,
+  `reconsideration_granted_amount` DECIMAL(12,2) DEFAULT NULL,
+  `payment_status` ENUM('NOT_APPLICABLE','PENDING','PAID') NOT NULL DEFAULT 'NOT_APPLICABLE',
+  `paid_at` DATETIME DEFAULT NULL,
+  `loan_interest_rate` DECIMAL(5,2) DEFAULT NULL,
+  `loan_repayment_period_months` SMALLINT UNSIGNED DEFAULT NULL,
+  `loan_contract_number` VARCHAR(50) DEFAULT NULL,
+  `loan_contract_date` DATE DEFAULT NULL,
+  `loan_forwarded_at` DATETIME DEFAULT NULL,
+  `loan_forwarded_by` BIGINT UNSIGNED DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`decision_id`),
+  UNIQUE KEY `uq_application_decisions_application` (`application_id`),
+  KEY `idx_application_decisions_decider` (`decided_by`),
+  KEY `idx_application_decisions_loan_forwarder` (`loan_forwarded_by`),
+  KEY `idx_application_decisions_payment_status` (`payment_status`),
+  CONSTRAINT `fk_application_decisions_application`
+    FOREIGN KEY (`application_id`)
+    REFERENCES `applications` (`application_id`)
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_application_decisions_decider`
+    FOREIGN KEY (`decided_by`)
+    REFERENCES `users` (`user_id`)
+    ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_application_decisions_loan_forwarder`
+    FOREIGN KEY (`loan_forwarded_by`)
+    REFERENCES `users` (`user_id`)
+    ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- AUTO_INCREMENT for table `benefit_form_versions`
---
-ALTER TABLE `benefit_form_versions`
-  MODIFY `form_version_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `benefit_periods`
---
-ALTER TABLE `benefit_periods`
-  MODIFY `benefit_period_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `benefit_required_documents`
---
-ALTER TABLE `benefit_required_documents`
-  MODIFY `requirement_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `benefit_types`
---
-ALTER TABLE `benefit_types`
-  MODIFY `benefit_type_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `departments`
---
-ALTER TABLE `departments`
-  MODIFY `department_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `document_types`
---
-ALTER TABLE `document_types`
-  MODIFY `document_type_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `employees`
---
-ALTER TABLE `employees`
-  MODIFY `employee_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `employee_assignments`
---
-ALTER TABLE `employee_assignments`
-  MODIFY `assignment_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `roles`
---
-ALTER TABLE `roles`
-  MODIFY `role_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `users`
---
-ALTER TABLE `users`
-  MODIFY `user_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `account_invitations`
---
-ALTER TABLE `account_invitations`
-  ADD CONSTRAINT `fk_account_invitations_invited_by` FOREIGN KEY (`invited_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL,
-  ADD CONSTRAINT `fk_account_invitations_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`);
-
---
--- Constraints for table `applications`
---
-ALTER TABLE `applications`
-  ADD CONSTRAINT `fk_applications_employee` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`employee_id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_applications_period` FOREIGN KEY (`benefit_period_id`) REFERENCES `benefit_periods` (`benefit_period_id`) ON UPDATE CASCADE;
-
---
--- Constraints for table `application_documents`
---
-ALTER TABLE `application_documents`
-  ADD CONSTRAINT `fk_application_documents_application` FOREIGN KEY (`application_id`) REFERENCES `applications` (`application_id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_application_documents_recorder` FOREIGN KEY (`recorded_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_application_documents_requirement` FOREIGN KEY (`requirement_id`) REFERENCES `benefit_required_documents` (`requirement_id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_application_documents_verifier` FOREIGN KEY (`verified_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE;
-
---
--- Constraints for table `application_status_history`
---
-ALTER TABLE `application_status_history`
-  ADD CONSTRAINT `fk_application_history_application` FOREIGN KEY (`application_id`) REFERENCES `applications` (`application_id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_application_history_user` FOREIGN KEY (`changed_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE;
-
---
--- Constraints for table `application_versions`
---
-ALTER TABLE `application_versions`
-  ADD CONSTRAINT `fk_application_versions_application` FOREIGN KEY (`application_id`) REFERENCES `applications` (`application_id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_application_versions_form` FOREIGN KEY (`form_version_id`) REFERENCES `benefit_form_versions` (`form_version_id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_application_versions_user` FOREIGN KEY (`created_by`) REFERENCES `users` (`user_id`) ON UPDATE CASCADE;
-
---
--- Constraints for table `benefit_budgets`
---
-ALTER TABLE `benefit_budgets`
-  ADD CONSTRAINT `fk_benefit_budgets_period` FOREIGN KEY (`benefit_period_id`) REFERENCES `benefit_periods` (`benefit_period_id`);
-
---
--- Constraints for table `benefit_form_versions`
---
-ALTER TABLE `benefit_form_versions`
-  ADD CONSTRAINT `fk_benefit_form_versions_benefit` FOREIGN KEY (`benefit_type_id`) REFERENCES `benefit_types` (`benefit_type_id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_benefit_form_versions_user` FOREIGN KEY (`created_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE;
-
---
--- Constraints for table `benefit_periods`
---
-ALTER TABLE `benefit_periods`
-  ADD CONSTRAINT `fk_benefit_periods_type` FOREIGN KEY (`benefit_type_id`) REFERENCES `benefit_types` (`benefit_type_id`);
-
---
--- Constraints for table `benefit_required_documents`
---
-ALTER TABLE `benefit_required_documents`
-  ADD CONSTRAINT `fk_benefit_required_documents_benefit` FOREIGN KEY (`benefit_type_id`) REFERENCES `benefit_types` (`benefit_type_id`),
-  ADD CONSTRAINT `fk_benefit_required_documents_document` FOREIGN KEY (`document_type_id`) REFERENCES `document_types` (`document_type_id`);
-
---
--- Constraints for table `departments`
---
-ALTER TABLE `departments`
-  ADD CONSTRAINT `fk_departments_parent` FOREIGN KEY (`parent_department_id`) REFERENCES `departments` (`department_id`);
-
---
--- Constraints for table `employees`
---
-ALTER TABLE `employees`
-  ADD CONSTRAINT `fk_employees_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE SET NULL;
-
---
--- Constraints for table `employee_assignments`
---
-ALTER TABLE `employee_assignments`
-  ADD CONSTRAINT `fk_employee_assignments_department` FOREIGN KEY (`department_id`) REFERENCES `departments` (`department_id`),
-  ADD CONSTRAINT `fk_employee_assignments_employee` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`employee_id`);
-
---
--- Constraints for table `user_roles`
---
-ALTER TABLE `user_roles`
-  ADD CONSTRAINT `fk_user_roles_assigned_by` FOREIGN KEY (`assigned_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL,
-  ADD CONSTRAINT `fk_user_roles_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`role_id`),
-  ADD CONSTRAINT `fk_user_roles_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`);
-COMMIT;
+-- ============================================================
+-- Koniec definicji schematu.
+-- Brak danych startowych (INSERT) jest zamierzony.
+-- ============================================================
