@@ -3,8 +3,10 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
-import { QueryFailedError } from 'typeorm';
+import { randomUUID } from 'node:crypto';
+import { DataSource, QueryFailedError } from 'typeorm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { AppModule } from '../src/app.module.js';
 import { BenefitsController } from '../src/benefits/benefits.controller.js';
 import { BenefitsService } from '../src/benefits/benefits.service.js';
 import { BenefitType } from '../src/benefits/entities/benefit-type.entity.js';
@@ -246,4 +248,161 @@ describe('Benefits & Periods API (e2e) (WF-014..WF-018, WF-025, WF-093, WF-096)'
       .expect(200);
     expect((archivedRes.body as BenefitPeriod).periodStatus).toBe('ARCHIVED');
   });
+});
+
+describe('Benefits API - real MariaDB integration', () => {
+  let app: INestApplication<App> | undefined;
+  let dataSource: DataSource | undefined;
+  let createdBenefitTypeId: string | undefined;
+  let createdBenefitPeriodId: string | undefined;
+
+  beforeAll(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
+
+ const db = app.get(DataSource);
+
+dataSource = db;
+
+const databaseName = String(db.options.database ?? '');
+
+    if (databaseName !== 'fundusz_socjalny') {
+      throw new Error(
+        `Integration test przerwany: oczekiwano bazy fundusz_socjalny, otrzymano "${databaseName}".`,
+      );
+    }
+  }, 15000);
+
+  afterAll(async () => {
+  const db = dataSource;
+
+  try {
+    if (db && db.isInitialized) {
+      if (createdBenefitPeriodId) {
+        await db
+          .getRepository(BenefitPeriod)
+          .delete(createdBenefitPeriodId);
+      }
+
+      if (createdBenefitTypeId) {
+        await db
+          .getRepository(BenefitType)
+          .delete(createdBenefitTypeId);
+      }
+    }
+  } finally {
+    if (app) {
+      await app.close();
+    }
+  }
+}, 15000);
+
+  it(
+    'creates and retrieves a benefit type using the real TypeORM repository and MariaDB',
+    async () => {
+      const uniqueCode = `TEST_${randomUUID()
+        .replaceAll('-', '')
+        .toUpperCase()}`;
+
+      const created = await request(app!.getHttpServer())
+        .post('/benefits')
+        .send({
+          benefitCode: uniqueCode,
+          benefitName: 'Test integracyjny',
+          description: 'Rekord utworzony przez test integracyjny',
+          isActive: true,
+        })
+        .expect(201);
+
+      expect(created.body.benefitTypeId).toBeDefined();
+
+      createdBenefitTypeId = String(created.body.benefitTypeId);
+
+      expect(created.body.benefitCode).toBe(uniqueCode);
+      expect(created.body.benefitName).toBe('Test integracyjny');
+
+      const retrieved = await request(app!.getHttpServer())
+        .get(`/benefits/${createdBenefitTypeId}`)
+        .expect(200);
+
+      expect(retrieved.body.benefitTypeId).toBe(createdBenefitTypeId);
+      expect(retrieved.body.benefitCode).toBe(uniqueCode);
+      expect(retrieved.body.benefitName).toBe('Test integracyjny');
+    },
+    15000,
+  );
+
+  it(
+  'creates and retrieves a benefit period with a real MariaDB relation',
+  async () => {
+    const uniqueSuffix = randomUUID()
+      .replaceAll('-', '')
+      .toUpperCase();
+
+    // Tworzymy rodzaj świadczenia.
+    const benefitType = await request(app!.getHttpServer())
+      .post('/benefits')
+      .send({
+        benefitCode: `PERIOD_TEST_${uniqueSuffix}`,
+        benefitName: 'Rodzaj świadczenia do testu okresu',
+      })
+      .expect(201);
+
+    createdBenefitTypeId = String(benefitType.body.benefitTypeId);
+
+    // Tworzymy okres powiązany z rzeczywistym rodzajem świadczenia.
+    const createdPeriod = await request(app!.getHttpServer())
+      .post('/benefits/periods')
+      .send({
+        benefitTypeId: createdBenefitTypeId,
+        periodCode: `PERIOD_${uniqueSuffix}`,
+        periodName: 'Testowy okres świadczenia',
+        startDate: '2026-01-01',
+        endDate: '2026-12-31',
+        periodStatus: 'DRAFT',
+      })
+      .expect(201);
+
+    expect(createdPeriod.body.benefitPeriodId).toBeDefined();
+
+    createdBenefitPeriodId = String(
+      createdPeriod.body.benefitPeriodId,
+    );
+
+    expect(createdPeriod.body.benefitTypeId).toBe(
+      createdBenefitTypeId,
+    );
+
+    // Pobieramy okres ponownie, tym razem wraz z relacją.
+    const retrievedPeriod = await request(app!.getHttpServer())
+      .get(`/benefits/periods/${createdBenefitPeriodId}`)
+      .expect(200);
+
+    expect(retrievedPeriod.body.benefitPeriodId).toBe(
+      createdBenefitPeriodId,
+    );
+
+    expect(retrievedPeriod.body.benefitType).toBeDefined();
+
+    expect(retrievedPeriod.body.benefitType.benefitTypeId).toBe(
+      createdBenefitTypeId,
+    );
+
+    expect(retrievedPeriod.body.benefitType.benefitCode).toBe(
+      `PERIOD_TEST_${uniqueSuffix}`,
+    );
+  },
+  15000,
+);
 });
