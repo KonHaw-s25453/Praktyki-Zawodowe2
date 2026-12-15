@@ -8,7 +8,7 @@ import { EmployeesModule } from './employees/employees.module.js';
 import { BenefitsModule } from './benefits/benefits.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { UsersModule } from './users/users.module.js';
-
+import { IncomeDeclarationsModule } from './income_declarations/income_declarations.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -37,6 +37,7 @@ import { UsersModule } from './users/users.module.js';
    BenefitsModule,
    DocumentsModule,
    UsersModule,
+   IncomeDeclarationsModule,
   ],
 
   controllers: [AppController],

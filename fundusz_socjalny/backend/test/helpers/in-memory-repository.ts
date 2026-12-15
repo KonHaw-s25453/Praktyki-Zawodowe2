@@ -59,6 +59,30 @@ export class InMemoryRepository<T extends object> {
     return { ...updated };
   }
 
+  async update(
+  criteria: string | number | Partial<T>,
+  partialEntity: Partial<T>,
+): Promise<{ affected: number }> {
+  const idx = this.items.findIndex((item) => {
+    if (typeof criteria === 'object' && criteria !== null) {
+      return this.matchesWhere(item, criteria);
+    }
+
+    return item[this.options.idField] === criteria;
+  });
+
+  if (idx === -1) {
+    return { affected: 0 };
+  }
+
+  this.items[idx] = {
+    ...this.items[idx],
+    ...partialEntity,
+  };
+
+  return { affected: 1 };
+}
+
   async find(options?: {
     where?: Partial<T>;
     relations?: Record<string, boolean>;

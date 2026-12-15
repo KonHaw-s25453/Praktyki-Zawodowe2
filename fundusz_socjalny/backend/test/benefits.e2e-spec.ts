@@ -271,6 +271,8 @@ describe('Benefits API - real MariaDB integration', () => {
       }),
     );
 
+  await app.init();
+
  const db = app.get(DataSource);
 
 dataSource = db;
