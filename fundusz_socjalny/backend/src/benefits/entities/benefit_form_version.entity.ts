@@ -6,7 +6,6 @@ import {
   Index,
   ManyToOne,
   JoinColumn,
-  Check,
 } from 'typeorm';
 
 import { BenefitType } from './benefit-type.entity.js';
@@ -22,12 +21,6 @@ import { User } from '../../users/entities/user.entity.js';
   'idx_benefit_form_dates',
   ['benefitTypeId', 'validFrom', 'validTo'],
 )
-@Check('chk_benefit_form_version', '`version_no` >= 1')
-@Check(
-  'chk_benefit_form_dates',
-  '`valid_to` IS NULL OR `valid_to` >= `valid_from`',
-)
-@Check('chk_benefit_form_json', 'JSON_VALID(`schema_json`)')
 
 export class BenefitFormVersion {
     @PrimaryGeneratedColumn({

@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty } from 'class-validator';
+import { IsNumberString, IsNotEmpty } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateApplicationDto {
@@ -7,15 +7,15 @@ export class CreateApplicationDto {
         description: 'Identyfikator pracownika',
         example: '15',
     })
-    @IsString()
+    @IsNumberString()
     @IsNotEmpty()
     employeeId: string;
 
     @ApiProperty({
         description: 'Identyfikator okresu świadczeniowego',
-        example: '2023-2024',
+        example: '3',
     })
-    @IsString()
+    @IsNumberString()
     @IsNotEmpty()
     benefitPeriodId: string;
 

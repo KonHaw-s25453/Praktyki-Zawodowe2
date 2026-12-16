@@ -7,21 +7,17 @@ import {
   Index,
   ManyToOne,
   JoinColumn,
-  Check,
 } from 'typeorm';
 
 import { Employee } from '../../employees/entities/employee.entity.js';
 import { BenefitPeriod } from '../../benefits/entities/benefit_period.entity.js';
-
+import { IncomeDeclaration } from '../../income_declarations/entities/income_declaration.entity.js';
 @Entity('applications')
 @Index('idx_applications_employee', ['employeeId'])
 @Index('idx_applications_period', ['benefitPeriodId'])
 @Index('idx_applications_status', ['currentStatus'])
 @Index('idx_applications_employee_status', ['employeeId', 'currentStatus'])
-@Check(
-  'chk_applications_status',
-  "`current_status` IN ('DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'REQUIRES_CORRECTION', 'APPROVED', 'REJECTED', 'WITHDRAWN')",
-)
+@Index('idx_applications_income_declaration', ['incomeDeclarationId'])
 export class Application {
     @PrimaryGeneratedColumn({
   name: 'application_id',
@@ -45,6 +41,7 @@ employeeId: string;
 benefitPeriodId: string;
 
 @ManyToOne(() => Employee, {
+  nullable: false,
   onUpdate: 'CASCADE',
   onDelete: 'RESTRICT',
 })
@@ -55,6 +52,7 @@ benefitPeriodId: string;
 employee: Employee;
 
 @ManyToOne(() => BenefitPeriod, {
+  nullable: false,
   onUpdate: 'CASCADE',
   onDelete: 'RESTRICT',
 })
@@ -90,5 +88,16 @@ updatedAt: Date;
   nullable: true,
 })
 submittedAt: Date | null;
+
+@Column({ name: 'income_declaration_id', type: 'bigint', unsigned: true, nullable: true })
+incomeDeclarationId: string | null;
+
+@ManyToOne(() => IncomeDeclaration, {
+    nullable: true,
+    onUpdate: 'CASCADE',
+    onDelete: 'SET NULL',
+})
+@JoinColumn({ name: 'income_declaration_id', referencedColumnName: 'incomeDeclarationId' })
+incomeDeclaration: IncomeDeclaration | null;
 
 }

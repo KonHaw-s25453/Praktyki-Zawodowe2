@@ -2,7 +2,7 @@ import { getMetadataArgsStorage } from 'typeorm';
 import { describe, expect, it } from 'vitest';
 import { Application } from './applications/entities/application.entity.js';
 import { ApplicationDocument } from './applications/entities/application_document.entity.js';
-import { ApplicationStatusHistory } from './applications/entities/application_status_history.entity.js';
+import { ApplicationHistory } from './applications/entities/application_history.entity.js';
 import { ApplicationVersion } from './applications/entities/application_version.entity.js';
 import { BenefitBudget } from './benefits/entities/benefit-budget.entity.js';
 import { BenefitType } from './benefits/entities/benefit-type.entity.js';
@@ -37,7 +37,7 @@ describe('TypeORM Entity Schema & Constraints Specification', () => {
     DocumentType,
     Application,
     ApplicationDocument,
-    ApplicationStatusHistory,
+    ApplicationHistory,
     ApplicationVersion,
   ];
 
@@ -65,8 +65,8 @@ describe('TypeORM Entity Schema & Constraints Specification', () => {
     expect(tableMap.get(DocumentType)).toBe('document_types');
     expect(tableMap.get(Application)).toBe('applications');
     expect(tableMap.get(ApplicationDocument)).toBe('application_documents');
-    expect(tableMap.get(ApplicationStatusHistory)).toBe(
-      'application_status_history',
+    expect(tableMap.get(ApplicationHistory)).toBe(
+      'application_history',
     );
     expect(tableMap.get(ApplicationVersion)).toBe('application_versions');
   });
@@ -115,57 +115,21 @@ describe('TypeORM Entity Schema & Constraints Specification', () => {
     expect(pkCols).toEqual(['userId', 'roleId']);
   });
 
-  it('should enforce status, date range, budget and JSON CHECK constraints per specification', () => {
-    const checksByName = new Map(
-      storage.checks.map((check) => [check.name, check]),
+  it('should not define CHECK constraints absent from the SQL schema', () => {
+    const entityChecks = storage.checks.filter(
+        (check) => allEntities.includes(check.target as typeof User),
     );
 
-    expect(checksByName.get('chk_applications_status')?.expression).toContain(
-      "'DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'REQUIRES_CORRECTION', 'APPROVED', 'REJECTED', 'WITHDRAWN'",
-    );
-    expect(
-      checksByName.get('chk_application_document_status')?.expression,
-    ).toContain("'NOT_REQUIRED','PENDING','DELIVERED','VERIFIED'");
-    expect(
-      checksByName.get('chk_application_history_new_status')?.target,
-    ).toBe(ApplicationStatusHistory);
-    expect(
-      checksByName.get('chk_application_history_previous_status')?.target,
-    ).toBe(ApplicationStatusHistory);
-    expect(checksByName.get('chk_application_version_no')?.expression).toContain(
-      '`version_no` >= 1',
-    );
-    expect(
-      checksByName.get('chk_application_requested_amount')?.expression,
-    ).toContain('`requested_amount` >= 0');
-    expect(checksByName.get('chk_application_form_json')?.expression).toContain(
-      'JSON_VALID(`form_data`)',
-    );
+    console.log(
+    entityChecks.map((check) => ({
+        name: check.name,
+        entity: (check.target as { name: string }).name,
+        expression: check.expression,
+    })),
+);
 
-    expect(checksByName.get('chk_benefit_period_dates')?.expression).toContain(
-      '`end_date` >= `start_date`',
-    );
-    expect(
-      checksByName.get('chk_benefit_application_dates')?.expression,
-    ).toContain('`application_close_at` >= `application_open_at`');
-    expect(checksByName.get('chk_benefit_period_status')?.expression).toContain(
-      "'DRAFT', 'OPEN', 'CLOSED', 'ARCHIVED'",
-    );
-
-    expect(checksByName.get('chk_benefit_budget_amount')?.expression).toContain(
-      '`budget_amount` >= 0',
-    );
-    expect(
-      checksByName.get('chk_benefit_warning_threshold')?.expression,
-    ).toContain('<= 100');
-
-    expect(checksByName.get('chk_benefit_form_json')?.expression).toContain(
-      'JSON_VALID(`schema_json`)',
-    );
-    expect(
-      checksByName.get('chk_benefit_document_version')?.expression,
-    ).toContain('`version_no` >= 1');
-  });
+    expect(entityChecks).toHaveLength(0);
+});
 
   it('should use DECIMAL(12,2) for monetary columns and RESTRICT delete rules for historical integrity', () => {
     const budgetAmountCol = storage.columns.find(
@@ -184,12 +148,25 @@ describe('TypeORM Entity Schema & Constraints Specification', () => {
     expect(requestedAmountCol?.options.scale).toBe(2);
 
     const appRelations = storage.relations.filter(
-      (r) => r.target === Application,
-    );
-    expect(appRelations).toHaveLength(2);
-    for (const rel of appRelations) {
-      expect(rel.options?.onDelete).toBe('RESTRICT');
-    }
+    (r) => r.target === Application,
+);
+
+expect(appRelations).toHaveLength(3);
+
+const employeeRelation = appRelations.find(
+    (r) => r.propertyName === 'employee',
+);
+expect(employeeRelation?.options?.onDelete).toBe('RESTRICT');
+
+const applicationPeriodRelation = appRelations.find(
+  (r) => r.propertyName === 'benefitPeriod',
+);
+expect(applicationPeriodRelation?.options?.onDelete).toBe('RESTRICT');
+
+const incomeRelation = appRelations.find(
+    (r) => r.propertyName === 'incomeDeclaration',
+);
+expect(incomeRelation?.options?.onDelete).toBe('SET NULL');
 
     const periodRelation = storage.relations.find(
       (r) => r.target === BenefitPeriod && r.propertyName === 'benefitType',

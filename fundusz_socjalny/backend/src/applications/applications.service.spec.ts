@@ -32,7 +32,7 @@ describe('ApplicationsService (WF-049, WF-050, WF-054, WF-083)', () => {
     service = module.get<ApplicationsService>(ApplicationsService);
   });
 
-  const sampleApplication = {
+const sampleApplication = {
     applicationId: '100',
     employeeId: '15',
     benefitPeriodId: '3',
@@ -40,7 +40,8 @@ describe('ApplicationsService (WF-049, WF-050, WF-054, WF-083)', () => {
     createdAt: new Date('2026-03-01T10:00:00.000Z'),
     updatedAt: new Date('2026-03-01T10:00:00.000Z'),
     submittedAt: null,
-  } as Application;
+    incomeDeclarationId: null,
+} as Application;
 
   it('should return all applications', async () => {
     mockApplicationRepo.find.mockResolvedValue([sampleApplication]);

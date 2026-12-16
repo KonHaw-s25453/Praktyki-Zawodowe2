@@ -6,7 +6,6 @@ import {
   Index,
   ManyToOne,
   JoinColumn,
-  Check
 } from 'typeorm';
 
 import { BenefitType } from './benefit-type.entity.js';
@@ -23,11 +22,7 @@ import { DocumentType } from '../../documents/entities/document_type.entity.js';
   'idx_benefit_required_documents_dates',
   ['validFrom', 'validTo'],
 )
-@Check('chk_benefit_document_version', '`version_no` >= 1')
-@Check(
-  'chk_benefit_document_dates',
-  '`valid_to` IS NULL OR `valid_to` >= `valid_from`',
-)
+
 export class BenefitRequiredDocument {
 @PrimaryGeneratedColumn({
   name: 'requirement_id',

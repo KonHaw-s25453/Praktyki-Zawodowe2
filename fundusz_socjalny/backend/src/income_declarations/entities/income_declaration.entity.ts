@@ -7,7 +7,7 @@ import {
   Index,
 } from 'typeorm';
 
-@Entity('income_declaration')
+@Entity('income_declarations')
 @Index('idx_income_declarations_employee', ['employeeId'])
 @Index('idx_income_declarations_validity', ['validFrom', 'validTo'])
 @Index('idx_income_declarations_verification', ['verificationStatus'])

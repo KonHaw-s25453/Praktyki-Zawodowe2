@@ -4,7 +4,7 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  Check,
+
   OneToOne,
   JoinColumn,
 } from 'typeorm';
@@ -13,12 +13,6 @@ import { BenefitPeriod } from './benefit_period.entity.js';
 
 @Entity('benefit_budgets')
 
-@Check('chk_benefit_budget_amount', '`budget_amount` >= 0')
-
-@Check(
-  'chk_benefit_warning_threshold',
-  '`warning_threshold_percent` >= 0 AND `warning_threshold_percent` <= 100',
-)
 
 export class BenefitBudget {
 

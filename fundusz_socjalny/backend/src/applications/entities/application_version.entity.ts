@@ -6,12 +6,12 @@ import {
   Index,
   ManyToOne,
   JoinColumn,
-  Check,
 } from 'typeorm';
 
 import { Application } from './application.entity.js';
 import { BenefitFormVersion } from '../../benefits/entities/benefit_form_version.entity.js';
 import { User } from '../../users/entities/user.entity.js';
+import { truncate } from 'fs';
 
 @Entity('application_versions')
 @Index(
@@ -21,12 +21,7 @@ import { User } from '../../users/entities/user.entity.js';
 )
 @Index('idx_application_versions_form', ['formVersionId'])
 @Index('idx_application_versions_user', ['createdBy'])
-@Check('chk_application_version_no', '`version_no` >= 1')
-@Check(
-  'chk_application_requested_amount',
-  '`requested_amount` IS NULL OR `requested_amount` >= 0',
-)
-@Check('chk_application_form_json', 'JSON_VALID(`form_data`)')
+
 
 export class ApplicationVersion {
 
@@ -48,6 +43,7 @@ formVersionId: string;
 createdBy: string;
 
 @ManyToOne(() => Application, {
+  nullable: false,
   onUpdate: 'CASCADE',
   onDelete: 'RESTRICT',
 })
@@ -55,6 +51,7 @@ createdBy: string;
 application: Application;
 
 @ManyToOne(() => BenefitFormVersion, {
+  nullable: false,
   onUpdate: 'CASCADE',
   onDelete: 'RESTRICT',
 })
@@ -62,13 +59,14 @@ application: Application;
 formVersion: BenefitFormVersion;
 
 @ManyToOne(() => User, {
+  nullable: false,
   onUpdate: 'CASCADE',
   onDelete: 'RESTRICT',
 })
 @JoinColumn({ name: 'created_by', referencedColumnName: 'userId' })
 createdByUser: User;
 
-@Column({ name: 'version_no', type: 'int', unsigned: true, default: 1 })
+@Column({ name: 'version_no', type: 'int', unsigned: true })
 versionNo: number;
 
 @Column({ name: 'form_data', type: 'longtext' })

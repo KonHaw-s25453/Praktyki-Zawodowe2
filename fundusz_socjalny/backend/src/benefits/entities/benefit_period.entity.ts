@@ -5,7 +5,6 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   Index,
-  Check,
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
@@ -22,17 +21,6 @@ import { BenefitType } from './benefit-type.entity.js';
 @Index('idx_benefit_period_status', ['periodStatus'])
 @Index('idx_benefit_period_dates', ['startDate', 'endDate'])
 
-@Check('chk_benefit_period_dates', '`end_date` >= `start_date`')
-
-@Check(
-  'chk_benefit_application_dates',
-  '`application_close_at` IS NULL OR `application_open_at` IS NULL OR `application_close_at` >= `application_open_at`',
-)
-
-@Check(
-  'chk_benefit_period_status',
-  "`period_status` IN ('DRAFT', 'OPEN', 'CLOSED', 'ARCHIVED')",
-)
 
 export class BenefitPeriod {
 

@@ -7,7 +7,6 @@ import {
   Index,
   ManyToOne,
   JoinColumn,
-  Check,
 } from 'typeorm';
 
 import { Application } from './application.entity.js';
@@ -25,11 +24,7 @@ import { User } from '../../users/entities/user.entity.js';
 @Index('idx_application_documents_status', ['documentStatus'])
 @Index('idx_application_documents_recorder', ['recordedBy'])
 @Index('idx_application_documents_verifier', ['verifiedBy'])
-
-@Check(
-  'chk_application_document_status',
-  "`document_status` IN ('NOT_REQUIRED','PENDING','DELIVERED','VERIFIED')",
-)
+@Index('idx_application_documents_requirement', ['requirementId'])
 
 export class ApplicationDocument {
     @PrimaryGeneratedColumn({
@@ -43,6 +38,7 @@ applicationDocumentId: string;
 applicationId: string;
 
 @ManyToOne(() => Application, {
+  nullable: false,
   onUpdate: 'CASCADE',
   onDelete: 'RESTRICT',
 })
@@ -56,6 +52,7 @@ application: Application;
 requirementId: string;
 
 @ManyToOne(() => BenefitRequiredDocument, {
+  nullable: false,
   onUpdate: 'CASCADE',
   onDelete: 'RESTRICT',
 })
@@ -90,8 +87,8 @@ verifiedByUser: User | null;
 @Column({ name: 'document_status', type: 'varchar', length: 20, default: 'PENDING' })
 documentStatus: string;
 
-@Column({ name: 'delivered_at', type: 'datetime', nullable: true })
-deliveredAt: Date | null;
+@Column({ name: 'presented_at', type: 'datetime', nullable: true })
+presentedAt: Date | null;
 
 @Column({ name: 'verified_at', type: 'datetime', nullable: true })
 verifiedAt: Date | null;
@@ -104,5 +101,13 @@ createdAt: Date;
 
 @UpdateDateColumn({ name: 'updated_at', type: 'datetime' })
 updatedAt: Date;
+
+@Column({
+  name: 'presentation_type',
+  type: 'enum',
+  enum: ['DELIVERED', 'SHOWN'],
+  nullable: true,
+})
+presentationType: 'DELIVERED' | 'SHOWN' | null;
 }
 
