@@ -11,12 +11,12 @@ export class UpdateDocumentTypeDto {
     @ApiPropertyOptional({
         example: 'Faktura',
         description: 'Nazwa typu dokumentu',
-        maxLength: 100,
+        maxLength: 150,
     })
     @IsString()
     @IsOptional()
-    @MaxLength(100)
-    documentName: string;   
+    @MaxLength(150)
+    documentName?: string;   
 
     @ApiPropertyOptional({
         example: 'Opis typu dokumentu',
@@ -26,7 +26,7 @@ export class UpdateDocumentTypeDto {
     @IsString()
     @IsOptional()
     @MaxLength(200)
-    description: string;
+    description?: string;
 
     @ApiPropertyOptional({
         example: true,
@@ -34,5 +34,5 @@ export class UpdateDocumentTypeDto {
     })
     @IsBoolean()
     @IsOptional()
-    isActive: boolean;  
+    isActive?: boolean;  
 }

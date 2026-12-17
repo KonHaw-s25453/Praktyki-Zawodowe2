@@ -12,6 +12,8 @@ import { RolesService } from '../src/users/roles.service.js';
 import { UsersController } from '../src/users/users.controller.js';
 import { UsersService } from '../src/users/users.service.js';
 import { InMemoryRepository } from './helpers/in-memory-repository.js';
+import { AccountInvitation } from '../src/users/entities/account_invitation.entity.js';
+import { createHash } from 'node:crypto';
 
 function dupError(msg: string): QueryFailedError {
   return new QueryFailedError(
@@ -47,6 +49,30 @@ describe('Users & Roles API (e2e) (WF-001..WF-005, WF-099)', () => {
     },
   });
 
+  const invitationRepo = new InMemoryRepository<AccountInvitation>({
+    idField: 'invitationId',
+  defaults: () => ({
+    usedAt: null,
+    revokedAt: null,
+    createdAt: new Date(),
+    invitedBy: null,
+  }),
+});
+
+Object.assign(invitationRepo, {
+  manager: {
+    transaction: async (callback: (manager: any) => Promise<any>) =>
+      callback({
+        getRepository: (entity: Function) => {
+          if (entity === User) return userRepo;
+          if (entity === AccountInvitation) return invitationRepo;
+
+          throw new Error('Unexpected repository');
+        },
+      }),
+  },
+});
+
   const roleRepo = new InMemoryRepository<Role>({
     idField: 'roleId',
     defaults: () => ({
@@ -81,6 +107,7 @@ describe('Users & Roles API (e2e) (WF-001..WF-005, WF-099)', () => {
         RolesService,
         { provide: getRepositoryToken(User), useValue: userRepo },
         { provide: getRepositoryToken(Role), useValue: roleRepo },
+        { provide: getRepositoryToken(AccountInvitation), useValue: invitationRepo },
       ],
     }).compile();
 
@@ -98,6 +125,7 @@ describe('Users & Roles API (e2e) (WF-001..WF-005, WF-099)', () => {
   beforeEach(() => {
     userRepo.reset();
     roleRepo.reset();
+    invitationRepo.reset();
     assignedRoleIds.clear();
   });
 
@@ -227,4 +255,172 @@ describe('Users & Roles API (e2e) (WF-001..WF-005, WF-099)', () => {
       await request(app.getHttpServer()).get('/roles/2').expect(404);
     });
   });
+ 
+  describe('/users/activate', () => {
+
+    it('should activate an account with a valid invitation token', async () => {
+      const token = 'valid-invitation-token';
+
+const tokenHash = createHash('sha256')
+    .update(token)
+    .digest('hex');
+
+userRepo.seed([
+    {
+        userId: '1',
+        username: 'activation_test',
+        email: 'activation@test.local',
+        passwordHash: null,
+        isActive: true,
+        isActivated: false,
+        activatedAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+    },
+]);
+
+invitationRepo.seed([
+    {
+        invitationId: '1',
+        userId: '1',
+        tokenHash,
+        expiresAt: new Date(Date.now() + 86400000),
+        usedAt: null,
+        revokedAt: null,
+        createdAt: new Date(),
+        invitedBy: null,
+    },
+]);
+const response = await request(app.getHttpServer())
+    .post('/users/activate')
+    .send({
+        token,
+        password: 'a-very-secure-test-password',
+    })
+    .expect(200);
+    expect(response.body).toEqual({
+    message: 'Konto zostało pomyślnie aktywowane.',
+});
+
+await request(app.getHttpServer())
+    .post('/users/activate')
+    .send({
+        token,
+        password: 'another-secure-test-password',
+    })
+    .expect(409);
+
+    });
+    it('should reject an invalid invitation token', async () => {
+    await request(app.getHttpServer())
+        .post('/users/activate')
+        .send({
+            token: 'nonexistent-token',
+            password: 'a-very-secure-test-password',
+        })
+        .expect(404);
+});
+
+it('should reject an expired invitation token', async () => {
+    const expiredToken = 'expired-invitation-token';
+
+const expiredTokenHash = createHash('sha256')
+    .update(expiredToken)
+    .digest('hex');
+
+invitationRepo.seed([
+    {
+        invitationId: '2',
+        userId: '1',
+        tokenHash: expiredTokenHash,
+        expiresAt: new Date(Date.now() - 1000),
+        usedAt: null,
+        revokedAt: null,
+        createdAt: new Date(),
+        invitedBy: null,
+    },
+]);
+
+await request(app.getHttpServer())
+    .post('/users/activate')
+    .send({
+        token: expiredToken,
+        password: 'a-very-secure-test-password',
+    })
+    .expect(409);
+  
+    });
+    it('should reject a revoked invitation token', async () => {
+    const revokedToken = 'revoked-invitation-token';
+
+const revokedTokenHash = createHash('sha256')
+    .update(revokedToken)
+    .digest('hex');
+
+invitationRepo.seed([
+    {
+        invitationId: '3',
+        userId: '1',
+        tokenHash: revokedTokenHash,
+        expiresAt: new Date(Date.now() + 86400000),
+        usedAt: null,
+        revokedAt: new Date(),
+        createdAt: new Date(),
+        invitedBy: null,
+    },
+]);
+
+await request(app.getHttpServer())
+    .post('/users/activate')
+    .send({
+        token: revokedToken,
+        password: 'a-very-secure-test-password',
+    })
+    .expect(409);
+  
+    }); 
+    it('should reject a password shorter than 12 characters', async () => {
+    await request(app.getHttpServer())
+        .post('/users/activate')
+        .send({
+            token: 'any-token',
+            password: 'short',
+        })
+        .expect(400);
+});
+it('should reject a password longer than 128 characters', async () => {
+    const longPassword = 'a'.repeat(129);
+    await request(app.getHttpServer())
+        .post('/users/activate')
+        .send({
+            token: 'any-token',
+            password: longPassword,
+        })
+        .expect(400); 
+  });
+  it('should reject a password that is not a string', async () => {
+    await request(app.getHttpServer())
+        .post('/users/activate')
+        .send({
+            token: 'any-token',
+            password: 123456789012,
+        })
+        .expect(400);
+  });
+  it('should reject a request with missing token or password', async () => {
+    await request(app.getHttpServer())
+        .post('/users/activate')
+        .send({
+            password: 'a-very-secure-test-password',
+        })
+        .expect(400);
+
+    await request(app.getHttpServer())
+        .post('/users/activate')
+        .send({
+            token: 'any-token',
+        })
+        .expect(400); 
+});
+});
 });

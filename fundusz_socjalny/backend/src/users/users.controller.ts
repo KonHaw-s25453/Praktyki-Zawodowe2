@@ -8,13 +8,14 @@ import {
     ApiConflictResponse,
     ApiOkResponse,
     ApiNotFoundResponse,
-    ApiNoContentResponse
+    ApiNoContentResponse,
+    ApiResponse
 } from '@nestjs/swagger';
 
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
-
+import { ActivateAccountDto } from './dto/activate-account.dto.js';
 @ApiTags('Users')
 @Controller('users')
 export class UsersController {
@@ -22,6 +23,7 @@ export class UsersController {
         private readonly usersService: UsersService,
     ) {}
 //metoda do tworzenia użytkownika
+
 @Post()
 @ApiOperation({
     summary: 'Utwórz nowego użytkownika',
@@ -98,5 +100,20 @@ update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
 })
 remove(@Param('id') id: string) {
     return this.usersService.remove(id);}
+
+@HttpCode(HttpStatus.OK)
+@Post('activate')
+@ApiOperation({ summary: 'Aktywuj konto użytkownika' })
+@ApiResponse({ status: 200, description: 'Konto zostało aktywowane.' })
+@ApiResponse({ status: 404, description: 'Nie znaleziono zaproszenia.' })
+@ApiResponse({ status: 409, description: 'Zaproszenie jest nieważne lub konto nie może zostać aktywowane.' })
+async activateAccount(
+    @Body() activateAccountDto: ActivateAccountDto,
+) {
+    return this.usersService.activateAccount(
+        activateAccountDto.token,
+        activateAccountDto.password,
+    );
+}
 
 }

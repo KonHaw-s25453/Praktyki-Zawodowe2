@@ -1,7 +1,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { QueryFailedError } from 'typeorm';
+import {IsNull, QueryFailedError } from 'typeorm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CreateRoleDto } from './dto/create-role.dto.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -11,6 +11,9 @@ import { Role } from './entities/role.entity.js';
 import { User } from './entities/user.entity.js';
 import { RolesService } from './roles.service.js';
 import { UsersService } from './users.service.js';
+import * as argon2 from 'argon2';
+import { createHash } from 'node:crypto';
+import { AccountInvitation } from './entities/account_invitation.entity.js';
 
 function createDuplicateEntryError(message = 'Duplicate entry'): QueryFailedError {
   const driverError = Object.assign(new Error(message), {
@@ -73,8 +76,35 @@ describe('UsersService & RolesService (WF-001, WF-002, WF-004, WF-099)', () => {
     remove: vi.fn(),
   };
 
+  const mockInvitationRepository = {
+    create: vi.fn(),
+    save: vi.fn(),
+    findOne: vi.fn(),
+    update: vi.fn(),
+    manager: {
+        transaction: vi.fn(),
+    },
+};
+
   beforeEach(async () => {
     vi.clearAllMocks();
+
+    mockInvitationRepository.manager.transaction.mockImplementation(
+    async (callback) =>
+        callback({
+            getRepository: (entity: Function) => {
+                if (entity === User) {
+                    return mockUserRepository;
+                }
+
+                if (entity === AccountInvitation) {
+                    return mockInvitationRepository;
+                }
+
+                throw new Error('Unexpected repository');
+            },
+        }),
+  );
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -87,6 +117,10 @@ describe('UsersService & RolesService (WF-001, WF-002, WF-004, WF-099)', () => {
         {
           provide: getRepositoryToken(Role),
           useValue: mockRoleRepository,
+        },
+        {
+          provide: getRepositoryToken(AccountInvitation),
+          useValue: mockInvitationRepository,
         },
       ],
     }).compile();
@@ -208,6 +242,347 @@ describe('UsersService & RolesService (WF-001, WF-002, WF-004, WF-099)', () => {
         NotFoundException,
       );
     });
+    describe('createInvitation', () => {
+it('should create an invitation for an active, not yet activated user', async () => {
+    const user = {
+        userId: '1',
+        isActive: true,
+        isActivated: false,
+    };
+
+    mockUserRepository.findOne.mockResolvedValue(user);
+
+    mockInvitationRepository.update.mockResolvedValue({
+        affected: 0,
+    });
+
+    mockInvitationRepository.create.mockImplementation(
+        (data) => data,
+    );
+
+    mockInvitationRepository.save.mockImplementation(
+        async (invitation) => ({
+            ...invitation,
+            invitationId: '10',
+        }),
+    );
+
+    const result = await usersService.createInvitation('1', '2');
+
+    expect(result.invitationId).toBe('10');
+    expect(result.token).toBeDefined();
+    expect(result.token).toHaveLength(64);
+    expect(result.expiresAt).toBeInstanceOf(Date);
+
+   expect(mockInvitationRepository.update).toHaveBeenCalledWith(
+    {
+        userId: '1',
+        usedAt: IsNull(),
+        revokedAt: IsNull(),
+    },
+    {
+        revokedAt: expect.any(Date),
+    },
+);
+    expect(mockInvitationRepository.create).toHaveBeenCalled();
+    expect(mockInvitationRepository.save).toHaveBeenCalled();
+});
+it('should throw NotFoundException when user does not exist', async () => {
+    mockUserRepository.findOne.mockResolvedValue(null);
+
+    await expect(
+        usersService.createInvitation('999', '2'),
+    ).rejects.toThrow(NotFoundException);
+
+    expect(mockInvitationRepository.create).not.toHaveBeenCalled();
+    expect(mockInvitationRepository.save).not.toHaveBeenCalled();
+});
+it('should throw ConflictException when user account is inactive', async () => {
+    const user = {
+        userId: '1',
+        isActive: false,
+        isActivated: false,
+    };
+
+    mockUserRepository.findOne.mockResolvedValue(user);
+
+    await expect(
+        usersService.createInvitation('1', '2'),
+    ).rejects.toThrow(ConflictException);
+
+    expect(mockInvitationRepository.create).not.toHaveBeenCalled();
+    expect(mockInvitationRepository.save).not.toHaveBeenCalled();
+});
+it('should throw ConflictException when user account is already activated', async () => {
+    const user = {
+        userId: '1',
+        isActive: true,
+        isActivated: true,
+    };
+
+    mockUserRepository.findOne.mockResolvedValue(user);
+
+    await expect(
+        usersService.createInvitation('1', '2'),
+    ).rejects.toThrow(ConflictException);
+
+    expect(mockInvitationRepository.create).not.toHaveBeenCalled();
+    expect(mockInvitationRepository.save).not.toHaveBeenCalled();
+});
+});
+describe('activateAccount', () => {
+it('should activate the user account with a valid invitation token', async () => {
+    const token = 'valid-token';
+    const password = 'StrongPassword123!';
+
+    const invitation = {
+        invitationId: '10',
+        userId: '1',
+        tokenHash: createHash('sha256')
+    .update(token)
+    .digest('hex'),
+        expiresAt: new Date(Date.now() + 10000), // valid for 10 seconds
+        usedAt: null,
+        revokedAt: null,
+    };
+
+    const user = makeUser({ userId: '1', isActivated: false });
+
+    mockInvitationRepository.findOne.mockResolvedValue(invitation);
+    mockUserRepository.findOne.mockResolvedValue(user);
+    mockUserRepository.save.mockResolvedValue({
+        ...user,
+        isActivated: true,
+        activatedAt: new Date(),
+    });
+
+    const result = await usersService.activateAccount(token, password);
+
+    expect(result).toEqual({
+    message: 'Konto zostało pomyślnie aktywowane.',
+});
+
+expect(mockUserRepository.save).toHaveBeenCalledWith(
+    expect.objectContaining({
+        passwordHash: expect.any(String),
+        isActivated: true,
+        activatedAt: expect.any(Date),
+    }),
+);
+
+expect(mockInvitationRepository.save).toHaveBeenCalledWith(
+    expect.objectContaining({
+        usedAt: expect.any(Date),
+    }),
+);
+});
+it('should throw NotFoundException when invitation does not exist', async () => {
+    mockInvitationRepository.findOne.mockResolvedValue(null);
+
+    await expect(
+        usersService.activateAccount(
+            'invalid-token',
+            'StrongPassword123!',
+        ),
+    ).rejects.toThrow(NotFoundException);
+
+    expect(mockUserRepository.save).not.toHaveBeenCalled();
+    expect(mockInvitationRepository.save).not.toHaveBeenCalled();
+});
+it('should throw ConflictException when invitation has already been used', async () => {
+    mockInvitationRepository.findOne.mockResolvedValue({
+        invitationId: '10',
+        userId: '1',
+        usedAt: new Date(),
+        revokedAt: null,
+        expiresAt: new Date(Date.now() + 10000),
+    });
+
+    await expect(
+        usersService.activateAccount(
+            'used-token',
+            'StrongPassword123!',
+        ),
+    ).rejects.toThrow(ConflictException);
+
+    expect(mockUserRepository.save).not.toHaveBeenCalled();
+    expect(mockInvitationRepository.save).not.toHaveBeenCalled();
+});
+it('should throw ConflictException when invitation has been revoked', async () => {
+    mockInvitationRepository.findOne.mockResolvedValue({
+        invitationId: '10',
+        userId: '1',
+        usedAt: null,
+        revokedAt: new Date(),
+        expiresAt: new Date(Date.now() + 10000),
+    });
+
+    await expect(
+        usersService.activateAccount(
+            'revoked-token',
+            'StrongPassword123!',
+        ),
+    ).rejects.toThrow(ConflictException);
+
+    expect(mockUserRepository.save).not.toHaveBeenCalled();
+    expect(mockInvitationRepository.save).not.toHaveBeenCalled();
+});
+it('should throw ConflictException when invitation has expired', async () => {
+    mockInvitationRepository.findOne.mockResolvedValue({
+        invitationId: '10',
+        userId: '1',
+        usedAt: null,
+        revokedAt: null,
+        expiresAt: new Date(Date.now() - 10000), // expired 10 seconds ago
+    });
+
+    await expect(
+        usersService.activateAccount(
+            'expired-token',
+            'StrongPassword123!',
+        ),
+    ).rejects.toThrow(ConflictException);
+
+    expect(mockUserRepository.save).not.toHaveBeenCalled();
+    expect(mockInvitationRepository.save).not.toHaveBeenCalled();
+});
+it('should throw NotFoundException when user associated with invitation does not exist', async () => {
+    const token = 'valid-token';
+    const invitation = {
+        invitationId: '10',
+        userId: '1',
+        tokenHash: createHash('sha256')
+    .update(token)
+    .digest('hex'),
+        expiresAt: new Date(Date.now() + 10000), // valid for 10 seconds
+        usedAt: null,
+        revokedAt: null,
+    };
+
+    mockInvitationRepository.findOne.mockResolvedValue(invitation);
+    mockUserRepository.findOne.mockResolvedValue(null);
+
+    await expect(
+        usersService.activateAccount(token, 'StrongPassword123!'),
+    ).rejects.toThrow(NotFoundException);
+
+    expect(mockUserRepository.save).not.toHaveBeenCalled();
+    expect(mockInvitationRepository.save).not.toHaveBeenCalled();
+});
+it('should hash the password before saving', async () => {
+    const token = 'valid-token';
+    const password = 'StrongPassword123!';
+
+    const invitation = {
+        invitationId: '10',
+        userId: '1',
+        tokenHash: createHash('sha256')
+    .update(token)
+    .digest('hex'),
+        expiresAt: new Date(Date.now() + 10000), // valid for 10 seconds
+        usedAt: null,
+        revokedAt: null,
+    };
+
+    const user = makeUser({ userId: '1', isActivated: false });
+
+    mockInvitationRepository.findOne.mockResolvedValue(invitation);
+    mockUserRepository.findOne.mockResolvedValue(user);
+    mockUserRepository.save.mockImplementation(async (userToSave) => userToSave);
+
+    await usersService.activateAccount(token, password);
+
+    expect(mockUserRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+            passwordHash: expect.any(String),
+            isActivated: true,
+            activatedAt: expect.any(Date),
+        }),
+    );
+
+    const savedUser = mockUserRepository.save.mock.calls[0][0];
+    const isPasswordValid = await argon2.verify(
+        savedUser.passwordHash,
+        password,
+    );
+    expect(isPasswordValid).toBe(true);
+});
+it('should throw ConflictException when user account is inactive', async () => {
+    const token = 'valid-token';
+    const invitation = {
+        invitationId: '10',
+        userId: '1',
+        tokenHash: createHash('sha256')
+    .update(token)
+    .digest('hex'),
+        expiresAt: new Date(Date.now() + 10000), // valid for 10 seconds
+        usedAt: null,
+        revokedAt: null,
+    };
+
+    const inactiveUser = makeUser({ userId: '1', isActive: false });
+
+    mockInvitationRepository.findOne.mockResolvedValue(invitation);
+    mockUserRepository.findOne.mockResolvedValue(inactiveUser);
+
+    await expect(
+        usersService.activateAccount(token, 'StrongPassword123!'),
+    ).rejects.toThrow(ConflictException);
+
+    expect(mockUserRepository.save).not.toHaveBeenCalled();
+    expect(mockInvitationRepository.save).not.toHaveBeenCalled();
+});
+it('should throw ConflictException when user account is already activated', async () => {
+    const token = 'valid-token';
+    const invitation = {
+        invitationId: '10',
+        userId: '1',
+        tokenHash: createHash('sha256')
+    .update(token)
+    .digest('hex'),
+        expiresAt: new Date(Date.now() + 10000), // valid for 10 seconds
+        usedAt: null,
+        revokedAt: null,
+    };
+
+    const activatedUser = makeUser({ userId: '1', isActivated: true });
+
+    mockInvitationRepository.findOne.mockResolvedValue(invitation);
+    mockUserRepository.findOne.mockResolvedValue(activatedUser);
+
+    await expect(
+        usersService.activateAccount(token, 'StrongPassword123!'),
+    ).rejects.toThrow(ConflictException);
+
+    expect(mockUserRepository.save).not.toHaveBeenCalled();
+    expect(mockInvitationRepository.save).not.toHaveBeenCalled();
+});
+
+it('should throw ConflictException when database error occurs during activation', async () => {
+    const token = 'valid-token';
+    const invitation = {
+        invitationId: '10',
+        userId: '1',
+        tokenHash: createHash('sha256')
+    .update(token)
+    .digest('hex'),
+        expiresAt: new Date(Date.now() + 10000), // valid for 10 seconds
+        usedAt: null,
+        revokedAt: null,
+    };
+
+    const user = makeUser({ userId: '1', isActivated: false });
+
+    mockInvitationRepository.findOne.mockResolvedValue(invitation);
+    mockUserRepository.findOne.mockResolvedValue(user);
+    mockUserRepository.save.mockRejectedValue(new Error('Database error'));
+
+    await expect(
+        usersService.activateAccount(token, 'StrongPassword123!'),
+    ).rejects.toThrow('Database error');
+
+    expect(mockInvitationRepository.save).not.toHaveBeenCalled();
+});          
   });
 
   describe('RolesService', () => {
@@ -289,4 +664,5 @@ describe('UsersService & RolesService (WF-001, WF-002, WF-004, WF-099)', () => {
       await expect(rolesService.remove('1')).rejects.toThrow(ConflictException);
     });
   });
+});
 });

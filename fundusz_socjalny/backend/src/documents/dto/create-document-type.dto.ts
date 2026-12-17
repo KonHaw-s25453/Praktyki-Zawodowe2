@@ -27,9 +27,9 @@ export class CreateDocumentTypeDto {
     })
     @IsString()
     @IsNotEmpty()
-    @MaxLength(100)
+    @MaxLength(150)
     documentName: string;
-
+    //
     @ApiPropertyOptional({
         example: 'Opis typu dokumentu',
         description: 'Opcjonalny opis typu dokumentu',
@@ -37,7 +37,7 @@ export class CreateDocumentTypeDto {
     @IsString()
     @IsOptional()
     @MaxLength(200)
-    description: string;
+    description?: string;
 
     @ApiPropertyOptional({
         example: true,
@@ -45,5 +45,5 @@ export class CreateDocumentTypeDto {
     })
     @IsBoolean()
     @IsOptional()
-    isActive: boolean;
+    isActive?: boolean;
 }
