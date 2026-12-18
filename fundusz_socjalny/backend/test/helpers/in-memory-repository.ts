@@ -60,28 +60,28 @@ export class InMemoryRepository<T extends object> {
   }
 
   async update(
-  criteria: string | number | Partial<T>,
-  partialEntity: Partial<T>,
-): Promise<{ affected: number }> {
-  const idx = this.items.findIndex((item) => {
-    if (typeof criteria === 'object' && criteria !== null) {
-      return this.matchesWhere(item, criteria);
+    criteria: string | number | Partial<T>,
+    partialEntity: Partial<T>,
+  ): Promise<{ affected: number }> {
+    const idx = this.items.findIndex((item) => {
+      if (typeof criteria === 'object' && criteria !== null) {
+        return this.matchesWhere(item, criteria);
+      }
+
+      return item[this.options.idField] === criteria;
+    });
+
+    if (idx === -1) {
+      return { affected: 0 };
     }
 
-    return item[this.options.idField] === criteria;
-  });
+    this.items[idx] = {
+      ...this.items[idx],
+      ...partialEntity,
+    };
 
-  if (idx === -1) {
-    return { affected: 0 };
+    return { affected: 1 };
   }
-
-  this.items[idx] = {
-    ...this.items[idx],
-    ...partialEntity,
-  };
-
-  return { affected: 1 };
-}
 
   async find(options?: {
     where?: Partial<T>;

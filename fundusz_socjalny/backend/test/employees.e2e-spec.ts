@@ -145,7 +145,12 @@ describe('Employees, Departments & Assignments API (e2e) (WF-008..WF-012, WF-098
 
     const created = await request(app.getHttpServer())
       .post('/employees')
-      .send({ userId: '1', firstName: 'Anna', lastName: 'Nowak', isActive: true })
+      .send({
+        userId: '1',
+        firstName: 'Anna',
+        lastName: 'Nowak',
+        isActive: true,
+      })
       .expect(201);
     expect((created.body as Employee).employeeId).toBe('1');
 

@@ -12,96 +12,90 @@ import { BenefitType } from './benefit-type.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 
 @Entity('benefit_form_versions')
-@Index(
-  'uq_benefit_form_version',
-  ['benefitTypeId', 'versionNo'],
-  { unique: true },
-)
-@Index(
-  'idx_benefit_form_dates',
-  ['benefitTypeId', 'validFrom', 'validTo'],
-)
-
+@Index('uq_benefit_form_version', ['benefitTypeId', 'versionNo'], {
+  unique: true,
+})
+@Index('idx_benefit_form_dates', ['benefitTypeId', 'validFrom', 'validTo'])
 export class BenefitFormVersion {
-    @PrimaryGeneratedColumn({
-  name: 'form_version_id',
-  type: 'bigint',
-  unsigned: true,
-})
-formVersionId: string;
+  @PrimaryGeneratedColumn({
+    name: 'form_version_id',
+    type: 'bigint',
+    unsigned: true,
+  })
+  formVersionId: string;
 
-@Column({
-  name: 'benefit_type_id',
-  type: 'bigint',
-  unsigned: true,
-})
-benefitTypeId: string;
+  @Column({
+    name: 'benefit_type_id',
+    type: 'bigint',
+    unsigned: true,
+  })
+  benefitTypeId: string;
 
-@ManyToOne(() => BenefitType, {
-  onUpdate: 'CASCADE',
-  onDelete: 'RESTRICT',
-})
-@JoinColumn({
-  name: 'benefit_type_id',
-  referencedColumnName: 'benefitTypeId',
-})
-benefitType: BenefitType;
+  @ManyToOne(() => BenefitType, {
+    onUpdate: 'CASCADE',
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({
+    name: 'benefit_type_id',
+    referencedColumnName: 'benefitTypeId',
+  })
+  benefitType: BenefitType;
 
-@Column({
-  name: 'version_no',
-  type: 'int',
-  unsigned: true,
-  default: 1,
-})
-versionNo: number;
+  @Column({
+    name: 'version_no',
+    type: 'int',
+    unsigned: true,
+    default: 1,
+  })
+  versionNo: number;
 
-@Column({
-  name: 'schema_json',
-  type: 'longtext',
-})
-schemaJson: string;
+  @Column({
+    name: 'schema_json',
+    type: 'longtext',
+  })
+  schemaJson: string;
 
-@Column({
-  name: 'valid_from',
-  type: 'date',
-})
-validFrom: string;
+  @Column({
+    name: 'valid_from',
+    type: 'date',
+  })
+  validFrom: string;
 
-@Column({
-  name: 'valid_to',
-  type: 'date',
-  nullable: true,
-})
-validTo: string | null;
+  @Column({
+    name: 'valid_to',
+    type: 'date',
+    nullable: true,
+  })
+  validTo: string | null;
 
-@Column({
-  name: 'is_active',
-  type: 'boolean',
-  default: true,
-})
-isActive: boolean;
+  @Column({
+    name: 'is_active',
+    type: 'boolean',
+    default: true,
+  })
+  isActive: boolean;
 
-@Column({
-  name: 'created_by',
-  type: 'bigint',
-  unsigned: true,
-  nullable: true,
-})
-createdBy: string | null;
+  @Column({
+    name: 'created_by',
+    type: 'bigint',
+    unsigned: true,
+    nullable: true,
+  })
+  createdBy: string | null;
 
-@CreateDateColumn({
-  name: 'created_at',
-  type: 'datetime',
-})
-createdAt: Date;
+  @CreateDateColumn({
+    name: 'created_at',
+    type: 'datetime',
+  })
+  createdAt: Date;
 
-@ManyToOne(() => User, {
-  onUpdate: 'CASCADE',
-  onDelete: 'SET NULL',
-})
-@JoinColumn({
-  name: 'created_by',
-  referencedColumnName: 'userId',
-})
-createdByUser: User | null;
+  @ManyToOne(() => User, {
+    onUpdate: 'CASCADE',
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({
+    name: 'created_by',
+    referencedColumnName: 'userId',
+  })
+  createdByUser: User | null;
 }

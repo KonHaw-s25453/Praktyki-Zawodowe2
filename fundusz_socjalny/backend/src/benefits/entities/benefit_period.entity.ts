@@ -12,18 +12,12 @@ import {
 import { BenefitType } from './benefit-type.entity.js';
 
 @Entity('benefit_periods')
-
-@Index(
-  'uq_benefit_period_code',
-  ['benefitTypeId', 'periodCode'],
-  { unique: true },
-)
+@Index('uq_benefit_period_code', ['benefitTypeId', 'periodCode'], {
+  unique: true,
+})
 @Index('idx_benefit_period_status', ['periodStatus'])
 @Index('idx_benefit_period_dates', ['startDate', 'endDate'])
-
-
 export class BenefitPeriod {
-
   @PrimaryGeneratedColumn({
     name: 'benefit_period_id',
     type: 'bigint',
@@ -38,10 +32,11 @@ export class BenefitPeriod {
   })
   benefitTypeId: string;
 
-  @ManyToOne(
-    () => BenefitType,
-    { nullable: false, onUpdate: 'RESTRICT', onDelete: 'RESTRICT' },
-  )
+  @ManyToOne(() => BenefitType, {
+    nullable: false,
+    onUpdate: 'RESTRICT',
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({
     name: 'benefit_type_id',
     referencedColumnName: 'benefitTypeId',

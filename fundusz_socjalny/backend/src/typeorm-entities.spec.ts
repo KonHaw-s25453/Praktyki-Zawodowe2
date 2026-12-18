@@ -65,9 +65,7 @@ describe('TypeORM Entity Schema & Constraints Specification', () => {
     expect(tableMap.get(DocumentType)).toBe('document_types');
     expect(tableMap.get(Application)).toBe('applications');
     expect(tableMap.get(ApplicationDocument)).toBe('application_documents');
-    expect(tableMap.get(ApplicationHistory)).toBe(
-      'application_history',
-    );
+    expect(tableMap.get(ApplicationHistory)).toBe('application_history');
     expect(tableMap.get(ApplicationVersion)).toBe('application_versions');
   });
 
@@ -116,20 +114,20 @@ describe('TypeORM Entity Schema & Constraints Specification', () => {
   });
 
   it('should not define CHECK constraints absent from the SQL schema', () => {
-    const entityChecks = storage.checks.filter(
-        (check) => allEntities.includes(check.target as typeof User),
+    const entityChecks = storage.checks.filter((check) =>
+      allEntities.includes(check.target as typeof User),
     );
 
     console.log(
-    entityChecks.map((check) => ({
+      entityChecks.map((check) => ({
         name: check.name,
         entity: (check.target as { name: string }).name,
         expression: check.expression,
-    })),
-);
+      })),
+    );
 
     expect(entityChecks).toHaveLength(0);
-});
+  });
 
   it('should use DECIMAL(12,2) for monetary columns and RESTRICT delete rules for historical integrity', () => {
     const budgetAmountCol = storage.columns.find(
@@ -148,25 +146,25 @@ describe('TypeORM Entity Schema & Constraints Specification', () => {
     expect(requestedAmountCol?.options.scale).toBe(2);
 
     const appRelations = storage.relations.filter(
-    (r) => r.target === Application,
-);
+      (r) => r.target === Application,
+    );
 
-expect(appRelations).toHaveLength(3);
+    expect(appRelations).toHaveLength(3);
 
-const employeeRelation = appRelations.find(
-    (r) => r.propertyName === 'employee',
-);
-expect(employeeRelation?.options?.onDelete).toBe('RESTRICT');
+    const employeeRelation = appRelations.find(
+      (r) => r.propertyName === 'employee',
+    );
+    expect(employeeRelation?.options?.onDelete).toBe('RESTRICT');
 
-const applicationPeriodRelation = appRelations.find(
-  (r) => r.propertyName === 'benefitPeriod',
-);
-expect(applicationPeriodRelation?.options?.onDelete).toBe('RESTRICT');
+    const applicationPeriodRelation = appRelations.find(
+      (r) => r.propertyName === 'benefitPeriod',
+    );
+    expect(applicationPeriodRelation?.options?.onDelete).toBe('RESTRICT');
 
-const incomeRelation = appRelations.find(
-    (r) => r.propertyName === 'incomeDeclaration',
-);
-expect(incomeRelation?.options?.onDelete).toBe('SET NULL');
+    const incomeRelation = appRelations.find(
+      (r) => r.propertyName === 'incomeDeclaration',
+    );
+    expect(incomeRelation?.options?.onDelete).toBe('SET NULL');
 
     const periodRelation = storage.relations.find(
       (r) => r.target === BenefitPeriod && r.propertyName === 'benefitType',

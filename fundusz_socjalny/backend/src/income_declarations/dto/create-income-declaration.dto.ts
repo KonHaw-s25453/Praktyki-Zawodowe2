@@ -1,6 +1,4 @@
 import {
-  IsString,
-  IsNotEmpty,
   IsOptional,
   IsNumberString,
   IsIn,
@@ -10,13 +8,9 @@ import {
   IsJSON,
 } from 'class-validator';
 
-import {
-  ApiProperty,
-  ApiPropertyOptional,
-} from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateIncomeDeclarationDto {
-
   @ApiProperty({
     example: '1',
     description: 'ID pracownika',

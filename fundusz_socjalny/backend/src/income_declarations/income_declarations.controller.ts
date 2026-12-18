@@ -21,46 +21,45 @@ export class IncomeDeclarationsController {
   ) {}
 
   @Post()
-@ApiOperation({ summary: 'Utwórz deklarację dochodową' })
-create(@Body() createDto: CreateIncomeDeclarationDto) {
-  return this.incomeDeclarationsService.create(createDto);
-}
-//-----------------------------------------------
+  @ApiOperation({ summary: 'Utwórz deklarację dochodową' })
+  create(@Body() createDto: CreateIncomeDeclarationDto) {
+    return this.incomeDeclarationsService.create(createDto);
+  }
+  //-----------------------------------------------
 
-    @Get()  
-@ApiOperation({ summary: 'Pobierz wszystkie deklaracje dochodowe' })
-findAll() {
-  return this.incomeDeclarationsService.findAll();
-}
-//-----------------------------------------------
-    @Get(':id')
-@ApiOperation({ summary: 'Pobierz deklarację dochodową po ID' })
-findOne(@Param('id') id: string) {
-  return this.incomeDeclarationsService.findOne(id);
-}   
-//---------------------------------------------
-    @Patch(':id')
-@ApiOperation({ summary: 'Zaktualizuj deklarację dochodową po ID' })
-update(
-  @Param('id') id: string,
-  @Body() updateDto: UpdateIncomeDeclarationDto,
-) {
-  return this.incomeDeclarationsService.update(id, updateDto);
-}
+  @Get()
+  @ApiOperation({ summary: 'Pobierz wszystkie deklaracje dochodowe' })
+  findAll() {
+    return this.incomeDeclarationsService.findAll();
+  }
+  //-----------------------------------------------
+  @Get(':id')
+  @ApiOperation({ summary: 'Pobierz deklarację dochodową po ID' })
+  findOne(@Param('id') id: string) {
+    return this.incomeDeclarationsService.findOne(id);
+  }
+  //---------------------------------------------
+  @Patch(':id')
+  @ApiOperation({ summary: 'Zaktualizuj deklarację dochodową po ID' })
+  update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateIncomeDeclarationDto,
+  ) {
+    return this.incomeDeclarationsService.update(id, updateDto);
+  }
 
-//---------------------------------------------
+  //---------------------------------------------
   @Delete(':id')
-@ApiOperation({ summary: 'Usuń deklarację dochodową po ID' })
-remove(
-    @Param('id') id: string
-) {
-  return this.incomeDeclarationsService.remove(id);
-
-}
-//---------------------------------------------
-@ApiOperation ({ summary: 'Pobierz deklaracje dochodowe pracownika po ID pracownika' })
-@Get('employee/:employeeId')
-findByEmployeeId(@Param('employeeId') employeeId: string) {
-  return this.incomeDeclarationsService.findByEmployeeId(employeeId);   
-}
+  @ApiOperation({ summary: 'Usuń deklarację dochodową po ID' })
+  remove(@Param('id') id: string) {
+    return this.incomeDeclarationsService.remove(id);
+  }
+  //---------------------------------------------
+  @ApiOperation({
+    summary: 'Pobierz deklaracje dochodowe pracownika po ID pracownika',
+  })
+  @Get('employee/:employeeId')
+  findByEmployeeId(@Param('employeeId') employeeId: string) {
+    return this.incomeDeclarationsService.findByEmployeeId(employeeId);
+  }
 }

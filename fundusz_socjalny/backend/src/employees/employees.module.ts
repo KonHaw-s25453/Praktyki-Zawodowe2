@@ -12,24 +12,14 @@ import { EmployeeAssignmentsService } from './employee-assignments.service.js';
 import { EmployeeAssignmentsController } from './employee-assignments.controller.js';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([
-            Employee,
-            EmployeeAssignment,
-            Department,
-        ]),
-    ],
-    controllers: [
-        DepartmentsController,
-        EmployeesController,
-        EmployeeAssignmentsController
-        
-    ],
-    providers: [
-        DepartmentsService,
-        EmployeesService,
-        EmployeeAssignmentsService
-    ]
+  imports: [
+    TypeOrmModule.forFeature([Employee, EmployeeAssignment, Department]),
+  ],
+  controllers: [
+    DepartmentsController,
+    EmployeesController,
+    EmployeeAssignmentsController,
+  ],
+  providers: [DepartmentsService, EmployeesService, EmployeeAssignmentsService],
 })
 export class EmployeesModule {}
-

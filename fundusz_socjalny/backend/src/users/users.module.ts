@@ -10,15 +10,10 @@ import { UserRole } from './entities/user-roles.entity.js';
 import { AccountInvitation } from './entities/account_invitation.entity.js';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([
-            User,
-            Role,
-            UserRole,
-            AccountInvitation,
-        ]),
-    ],
-    controllers: [UsersController, RolesController],
-    providers: [UsersService, RolesService],
+  imports: [
+    TypeOrmModule.forFeature([User, Role, UserRole, AccountInvitation]),
+  ],
+  controllers: [UsersController, RolesController],
+  providers: [UsersService, RolesService],
 })
 export class UsersModule {}

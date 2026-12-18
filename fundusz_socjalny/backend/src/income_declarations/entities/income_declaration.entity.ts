@@ -12,9 +12,7 @@ import {
 @Index('idx_income_declarations_validity', ['validFrom', 'validTo'])
 @Index('idx_income_declarations_verification', ['verificationStatus'])
 @Index('idx_income_declarations_verifier', ['verifiedBy'])
-
 export class IncomeDeclaration {
-
   @PrimaryGeneratedColumn({
     name: 'income_declaration_id',
     type: 'bigint',
@@ -96,11 +94,7 @@ export class IncomeDeclaration {
     enum: ['NOT_REQUESTED', 'REQUESTED', 'VERIFIED', 'REJECTED'],
     default: 'NOT_REQUESTED',
   })
-  verificationStatus:
-    | 'NOT_REQUESTED'
-    | 'REQUESTED'
-    | 'VERIFIED'
-    | 'REJECTED';
+  verificationStatus: 'NOT_REQUESTED' | 'REQUESTED' | 'VERIFIED' | 'REJECTED';
 
   @Column({
     name: 'verification_requested_at',

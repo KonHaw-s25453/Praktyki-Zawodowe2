@@ -28,7 +28,7 @@ describe('IncomeDeclarations API (e2e)', () => {
     }),
   });
 
-      const validIncomeDeclaration = {
+  const validIncomeDeclaration = {
     employeeId: '1',
     incomeBasis: 'PREVIOUS_CALENDAR_YEAR' as const,
     referencePeriodStart: '2025-01-01',
@@ -39,8 +39,7 @@ describe('IncomeDeclarations API (e2e)', () => {
     declaredIncomeData: '{"income":5000,"otherIncome":1000}',
   };
 
-    beforeAll(async () => {
-
+  beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       controllers: [IncomeDeclarationsController],
       providers: [
@@ -70,56 +69,54 @@ describe('IncomeDeclarations API (e2e)', () => {
   });
 
   afterAll(async () => {
-    
     await app.close();
   });
 
   it('should create an income declaration', async () => {
-  const response = await request(app.getHttpServer())
-    .post('/income-declarations')
-    .send(validIncomeDeclaration)
-    .expect(201);
+    const response = await request(app.getHttpServer())
+      .post('/income-declarations')
+      .send(validIncomeDeclaration)
+      .expect(201);
 
-  expect(response.body).toMatchObject(validIncomeDeclaration);
-  expect(response.body.incomeDeclarationId).toBeDefined();
-});
+    expect(response.body).toMatchObject(validIncomeDeclaration);
+    expect(response.body.incomeDeclarationId).toBeDefined();
+  });
 
-it.each([0, -1, -100, 0.5, 1.5, 'a'])(
-  'should reject householdSize = %S',
-  async (householdSize) => {
+  it.each([0, -1, -100, 0.5, 1.5, 'a'])(
+    'should reject householdSize = %S',
+    async (householdSize) => {
+      await request(app.getHttpServer())
+        .post('/income-declarations')
+        .send({ ...validIncomeDeclaration, householdSize })
+        .expect(400);
+    },
+  );
+
+  it('should reject an income declaration with invalid income basis', async () => {
     await request(app.getHttpServer())
       .post('/income-declarations')
-      .send({ ...validIncomeDeclaration, householdSize })
+      .send({
+        ...validIncomeDeclaration,
+        incomeBasis: 'INVALID_BASIS',
+      })
       .expect(400);
-  },
-);
+  });
 
-it('should reject an income declaration with invalid income basis', async () => {
-  const response = await request(app.getHttpServer())
-    .post('/income-declarations')
-    .send({
-      ...validIncomeDeclaration,
-      incomeBasis: 'INVALID_BASIS',
-    })
-    .expect(400);
-})
+  it('should reject an income declaration with invalid declaredIncomeData', async () => {
+    await request(app.getHttpServer())
+      .post('/income-declarations')
+      .send({
+        ...validIncomeDeclaration,
+        declaredIncomeData: 'not a json',
+      })
+      .expect(400);
+  });
 
-
-it('should reject an income declaration with invalid declaredIncomeData', async () => {
-  const response = await request(app.getHttpServer())
-    .post('/income-declarations')
-    .send({
-      ...validIncomeDeclaration,
-      declaredIncomeData: 'not a json',
-    })
-    .expect(400);
-})
-
-it('should retrieve an income declaration by ID', async () => {
-  const createdResponse = await request(app.getHttpServer())
-    .post('/income-declarations')
-    .send(validIncomeDeclaration)
-    .expect(201);
+  it('should retrieve an income declaration by ID', async () => {
+    const createdResponse = await request(app.getHttpServer())
+      .post('/income-declarations')
+      .send(validIncomeDeclaration)
+      .expect(201);
 
     const createdId = createdResponse.body.incomeDeclarationId;
     const retrievedResponse = await request(app.getHttpServer())
@@ -148,114 +145,111 @@ it('should retrieve an income declaration by ID', async () => {
       validTo: '2027-12-31',
     };
     const updatedResponse = await request(app.getHttpServer())
-  .patch(`/income-declarations/${createdId}`)
-  .send(updatedData);
+      .patch(`/income-declarations/${createdId}`)
+      .send(updatedData);
 
-console.log('Status:', updatedResponse.status);
-console.log('Response:', updatedResponse.body);
-console.log('Raw response:', updatedResponse.text);
+    console.log('Status:', updatedResponse.status);
+    console.log('Response:', updatedResponse.body);
+    console.log('Raw response:', updatedResponse.text);
 
-expect(updatedResponse.status).toBe(200);
-    
+    expect(updatedResponse.status).toBe(200);
+
     expect(updatedResponse.body.householdSize).toBe(4);
     expect(updatedResponse.body.validTo).toBe('2027-12-31');
   });
 
-    it('should delete an income declaration', async () => {
-      const createdResponse = await request(app.getHttpServer())
-        .post('/income-declarations')
-        .send(validIncomeDeclaration)
-        .expect(201);
-      const createdId = createdResponse.body.incomeDeclarationId;
+  it('should delete an income declaration', async () => {
+    const createdResponse = await request(app.getHttpServer())
+      .post('/income-declarations')
+      .send(validIncomeDeclaration)
+      .expect(201);
+    const createdId = createdResponse.body.incomeDeclarationId;
 
-      await request(app.getHttpServer())
-        .delete(`/income-declarations/${createdId}`)
-        .expect(200);
+    await request(app.getHttpServer())
+      .delete(`/income-declarations/${createdId}`)
+      .expect(200);
 
-      await request(app.getHttpServer())
-        .get(`/income-declarations/${createdId}`)
-        .expect(404);
-    });
+    await request(app.getHttpServer())
+      .get(`/income-declarations/${createdId}`)
+      .expect(404);
+  });
 
-    it('should retrieve income declarations by employee ID', async () => {
-      const employeeId = '42';
-      const incomeDeclaration1 = {
+  it('should retrieve income declarations by employee ID', async () => {
+    const employeeId = '42';
+    const incomeDeclaration1 = {
+      ...validIncomeDeclaration,
+      employeeId,
+    };
+    const incomeDeclaration2 = {
+      ...validIncomeDeclaration,
+      employeeId,
+      referencePeriodStart: '2024-01-01',
+      referencePeriodEnd: '2024-12-31',
+    };
+
+    await request(app.getHttpServer())
+      .post('/income-declarations')
+      .send(incomeDeclaration1)
+      .expect(201);
+    await request(app.getHttpServer())
+      .post('/income-declarations')
+      .send(incomeDeclaration2)
+      .expect(201);
+
+    const response = await request(app.getHttpServer())
+      .get(`/income-declarations/employee/${employeeId}`)
+      .expect(200);
+
+    expect(response.body).toHaveLength(2);
+    expect(response.body[0]).toMatchObject(incomeDeclaration1);
+    expect(response.body[1]).toMatchObject(incomeDeclaration2);
+  });
+
+  it('should return an empty array for an employee with no income declarations', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/income-declarations/employee/999')
+      .expect(200);
+    expect(response.body).toHaveLength(0);
+  });
+
+  it('should reject an income declaration with invalid employeeId', async () => {
+    await request(app.getHttpServer())
+      .post('/income-declarations')
+      .send({
         ...validIncomeDeclaration,
-        employeeId,
-      };
-      const incomeDeclaration2 = {
+        employeeId: 'invalid-id',
+      })
+      .expect(400);
+  });
+
+  it('should reject an income declaration with missing required fields', async () => {
+    await request(app.getHttpServer())
+      .post('/income-declarations')
+      .send({
         ...validIncomeDeclaration,
-        employeeId,
-        referencePeriodStart: '2024-01-01',
-        referencePeriodEnd: '2024-12-31',
-      };
+        employeeId: undefined,
+      })
+      .expect(400);
+  });
 
-        await request(app.getHttpServer())
-        .post('/income-declarations')
-        .send(incomeDeclaration1)
-        .expect(201);
-        await request(app.getHttpServer())
-        .post('/income-declarations')
-        .send(incomeDeclaration2)
-        .expect(201);   
-        
-        const response = await request(app.getHttpServer())
-        .get(`/income-declarations/employee/${employeeId}`)
-        .expect(200);
+  it('should reject an income declaration with extra fields', async () => {
+    await request(app.getHttpServer())
+      .post('/income-declarations')
+      .send({
+        ...validIncomeDeclaration,
+        extraField: 'invalid',
+      })
+      .expect(400);
+  });
 
-        expect(response.body).toHaveLength(2);
-        expect(response.body[0]).toMatchObject(incomeDeclaration1);
-        expect(response.body[1]).toMatchObject(incomeDeclaration2);
-    });
-
-    it('should return an empty array for an employee with no income declarations', async () => {
-      const response = await request(app.getHttpServer())
-        .get('/income-declarations/employee/999')
-        .expect(200);
-      expect(response.body).toHaveLength(0);
-    });
-    
-    it('should reject an income declaration with invalid employeeId', async () => {
-      const response = await request(app.getHttpServer())
-        .post('/income-declarations')
-        .send({
-          ...validIncomeDeclaration,
-          employeeId: 'invalid-id',
-        })
-        .expect(400);
-    });
-
-    it('should reject an income declaration with missing required fields', async () => {
-      const response = await request(app.getHttpServer())
-        .post('/income-declarations')
-        .send({
-          ...validIncomeDeclaration,
-          employeeId: undefined,
-        })
-        .expect(400);
-    });
-
-    it('should reject an income declaration with extra fields', async () => {
-      const response = await request(app.getHttpServer())
-        .post('/income-declarations')
-        .send({
-          ...validIncomeDeclaration,
-          extraField: 'invalid',
-        })
-        .expect(400);
-    });
-
-
-    it('should reject an income declaration with invalid date format', async () => {
-      const response = await request(app.getHttpServer())
-        .post('/income-declarations')
-        .send({
-          ...validIncomeDeclaration,
-          referencePeriodStart: 'invalid-date',
-          referencePeriodEnd: 'invalid-date',
-        })
-        .expect(400);
-    });
-
-
-})
+  it('should reject an income declaration with invalid date format', async () => {
+    await request(app.getHttpServer())
+      .post('/income-declarations')
+      .send({
+        ...validIncomeDeclaration,
+        referencePeriodStart: 'invalid-date',
+        referencePeriodEnd: 'invalid-date',
+      })
+      .expect(400);
+  });
+});

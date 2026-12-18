@@ -1,7 +1,7 @@
 import {
-    Injectable,
-    NotFoundException,
-     ConflictException,
+  Injectable,
+  NotFoundException,
+  ConflictException,
 } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
@@ -13,86 +13,88 @@ import { UpdateEmployeeAssignmentDto } from './dto/update-employee-assignment.dt
 
 @Injectable()
 export class EmployeeAssignmentsService {
-    constructor(
-        @InjectRepository(EmployeeAssignment)
-        private readonly employeeAssignmentRepository: Repository<EmployeeAssignment>,
-    ) {}
+  constructor(
+    @InjectRepository(EmployeeAssignment)
+    private readonly employeeAssignmentRepository: Repository<EmployeeAssignment>,
+  ) {}
 
-    async findAll(): Promise<EmployeeAssignment[]> {
-        return this.employeeAssignmentRepository.find();
+  async findAll(): Promise<EmployeeAssignment[]> {
+    return this.employeeAssignmentRepository.find();
+  }
+
+  async findOne(id: string): Promise<EmployeeAssignment> {
+    const employeeAssignment = await this.employeeAssignmentRepository.findOne({
+      where: { assignmentId: id },
+    });
+    if (!employeeAssignment) {
+      throw new NotFoundException('Przypisanie pracownika nie znalezione');
     }
-    
-async findOne(id: string): Promise<EmployeeAssignment> {
-        const employeeAssignment = await this.employeeAssignmentRepository.findOne({
-            where: { assignmentId: id },
-        });
-        if (!employeeAssignment) {
-            throw new NotFoundException('Przypisanie pracownika nie znalezione');
-        }
-        return employeeAssignment;
+    return employeeAssignment;
+  }
+
+  async create(
+    createEmployeeAssignmentDto: CreateEmployeeAssignmentDto,
+  ): Promise<EmployeeAssignment> {
+    try {
+      const newEmployeeAssignment = this.employeeAssignmentRepository.create(
+        createEmployeeAssignmentDto,
+      );
+      return await this.employeeAssignmentRepository.save(
+        newEmployeeAssignment,
+      );
+    } catch (error: unknown) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'ER_NO_REFERENCED_ROW_2'
+      ) {
+        throw new ConflictException(
+          'Nie można utworzyć przypisania pracownika: wskazany pracownik lub dział nie istnieje.',
+        );
+      }
+      throw error;
     }
+  }
 
-    async create(createEmployeeAssignmentDto: CreateEmployeeAssignmentDto): Promise<EmployeeAssignment> {
-        try {
-            const newEmployeeAssignment = this.employeeAssignmentRepository.create(createEmployeeAssignmentDto);
-            return await this.employeeAssignmentRepository.save(newEmployeeAssignment);
-        }
-        catch (error: unknown) {
-            if (
-                typeof error === 'object' &&
-                error !== null &&
-                'code' in error &&
-                error.code === 'ER_NO_REFERENCED_ROW_2'
-            ) {
-                throw new ConflictException(
-                    'Nie można utworzyć przypisania pracownika: wskazany pracownik lub dział nie istnieje.',
-                );
-            }
-            throw error;
-        }
-        }
-
-    async update(
+  async update(
     id: string,
     updateEmployeeAssignmentDto: UpdateEmployeeAssignmentDto,
-): Promise<EmployeeAssignment> {
+  ): Promise<EmployeeAssignment> {
     const employeeAssignment = await this.findOne(id);
     Object.assign(employeeAssignment, updateEmployeeAssignmentDto);
 
     try {
-        return await this.employeeAssignmentRepository.save(employeeAssignment);
+      return await this.employeeAssignmentRepository.save(employeeAssignment);
     } catch (error: unknown) {
-        if (
-            typeof error === 'object' &&
-            error !== null &&
-            'code' in error &&
-            error.code === 'ER_NO_REFERENCED_ROW_2'
-        ) {
-            throw new ConflictException(
-                'Nie można zaktualizować przypisania: wskazany pracownik lub dział nie istnieje.',
-            );
-        }
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'ER_NO_REFERENCED_ROW_2'
+      ) {
+        throw new ConflictException(
+          'Nie można zaktualizować przypisania: wskazany pracownik lub dział nie istnieje.',
+        );
+      }
 
-        if (
-            typeof error === 'object' &&
-            error !== null &&
-            'code' in error &&
-            error.code === 'ER_CHECK_CONSTRAINT_VIOLATED'
-        ) {
-            throw new ConflictException(
-                'Data zakończenia przypisania nie może być wcześniejsza niż data rozpoczęcia.',
-            );
-        }
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'ER_CHECK_CONSTRAINT_VIOLATED'
+      ) {
+        throw new ConflictException(
+          'Data zakończenia przypisania nie może być wcześniejsza niż data rozpoczęcia.',
+        );
+      }
 
-        throw error;
+      throw error;
     }
-}
-    
-        
-    async remove(id: string): Promise<void> {
-        const employeeAssignment = await this.findOne(id);
-        await this.employeeAssignmentRepository.remove(employeeAssignment); 
-    }
+  }
 
+  async remove(id: string): Promise<void> {
+    const employeeAssignment = await this.findOne(id);
+    await this.employeeAssignmentRepository.remove(employeeAssignment);
+  }
 }
-

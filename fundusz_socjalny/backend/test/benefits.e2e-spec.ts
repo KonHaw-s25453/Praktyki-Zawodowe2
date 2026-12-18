@@ -234,9 +234,7 @@ describe('Benefits & Periods API (e2e) (WF-014..WF-018, WF-025, WF-093, WF-096)'
       'POZYCZKA_MIESZKANIOWA',
     );
 
-    await request(app.getHttpServer())
-      .get('/benefits/periods/999')
-      .expect(404);
+    await request(app.getHttpServer()).get('/benefits/periods/999').expect(404);
 
     const closedRes = await request(app.getHttpServer())
       .patch('/benefits/periods/1/close')
@@ -271,13 +269,13 @@ describe('Benefits API - real MariaDB integration', () => {
       }),
     );
 
-  await app.init();
+    await app.init();
 
- const db = app.get(DataSource);
+    const db = app.get(DataSource);
 
-dataSource = db;
+    dataSource = db;
 
-const databaseName = String(db.options.database ?? '');
+    const databaseName = String(db.options.database ?? '');
 
     if (databaseName !== 'fundusz_socjalny') {
       throw new Error(
@@ -287,70 +285,56 @@ const databaseName = String(db.options.database ?? '');
   }, 15000);
 
   afterAll(async () => {
-  const db = dataSource;
+    const db = dataSource;
 
-  try {
-    if (db && db.isInitialized) {
-      if (createdBenefitPeriodId) {
-        await db
-          .getRepository(BenefitPeriod)
-          .delete(createdBenefitPeriodId);
+    try {
+      if (db && db.isInitialized) {
+        if (createdBenefitPeriodId) {
+          await db.getRepository(BenefitPeriod).delete(createdBenefitPeriodId);
+        }
+
+        if (createdBenefitTypeId) {
+          await db.getRepository(BenefitType).delete(createdBenefitTypeId);
+        }
       }
-
-      if (createdBenefitTypeId) {
-        await db
-          .getRepository(BenefitType)
-          .delete(createdBenefitTypeId);
+    } finally {
+      if (app) {
+        await app.close();
       }
     }
-  } finally {
-    if (app) {
-      await app.close();
-    }
-  }
-}, 15000);
+  }, 15000);
 
-  it(
-    'creates and retrieves a benefit type using the real TypeORM repository and MariaDB',
-    async () => {
-      const uniqueCode = `TEST_${randomUUID()
-        .replaceAll('-', '')
-        .toUpperCase()}`;
+  it('creates and retrieves a benefit type using the real TypeORM repository and MariaDB', async () => {
+    const uniqueCode = `TEST_${randomUUID().replaceAll('-', '').toUpperCase()}`;
 
-      const created = await request(app!.getHttpServer())
-        .post('/benefits')
-        .send({
-          benefitCode: uniqueCode,
-          benefitName: 'Test integracyjny',
-          description: 'Rekord utworzony przez test integracyjny',
-          isActive: true,
-        })
-        .expect(201);
+    const created = await request(app!.getHttpServer())
+      .post('/benefits')
+      .send({
+        benefitCode: uniqueCode,
+        benefitName: 'Test integracyjny',
+        description: 'Rekord utworzony przez test integracyjny',
+        isActive: true,
+      })
+      .expect(201);
 
-      expect(created.body.benefitTypeId).toBeDefined();
+    expect(created.body.benefitTypeId).toBeDefined();
 
-      createdBenefitTypeId = String(created.body.benefitTypeId);
+    createdBenefitTypeId = String(created.body.benefitTypeId);
 
-      expect(created.body.benefitCode).toBe(uniqueCode);
-      expect(created.body.benefitName).toBe('Test integracyjny');
+    expect(created.body.benefitCode).toBe(uniqueCode);
+    expect(created.body.benefitName).toBe('Test integracyjny');
 
-      const retrieved = await request(app!.getHttpServer())
-        .get(`/benefits/${createdBenefitTypeId}`)
-        .expect(200);
+    const retrieved = await request(app!.getHttpServer())
+      .get(`/benefits/${createdBenefitTypeId}`)
+      .expect(200);
 
-      expect(retrieved.body.benefitTypeId).toBe(createdBenefitTypeId);
-      expect(retrieved.body.benefitCode).toBe(uniqueCode);
-      expect(retrieved.body.benefitName).toBe('Test integracyjny');
-    },
-    15000,
-  );
+    expect(retrieved.body.benefitTypeId).toBe(createdBenefitTypeId);
+    expect(retrieved.body.benefitCode).toBe(uniqueCode);
+    expect(retrieved.body.benefitName).toBe('Test integracyjny');
+  }, 15000);
 
-  it(
-  'creates and retrieves a benefit period with a real MariaDB relation',
-  async () => {
-    const uniqueSuffix = randomUUID()
-      .replaceAll('-', '')
-      .toUpperCase();
+  it('creates and retrieves a benefit period with a real MariaDB relation', async () => {
+    const uniqueSuffix = randomUUID().replaceAll('-', '').toUpperCase();
 
     // Tworzymy rodzaj świadczenia.
     const benefitType = await request(app!.getHttpServer())
@@ -378,22 +362,16 @@ const databaseName = String(db.options.database ?? '');
 
     expect(createdPeriod.body.benefitPeriodId).toBeDefined();
 
-    createdBenefitPeriodId = String(
-      createdPeriod.body.benefitPeriodId,
-    );
+    createdBenefitPeriodId = String(createdPeriod.body.benefitPeriodId);
 
-    expect(createdPeriod.body.benefitTypeId).toBe(
-      createdBenefitTypeId,
-    );
+    expect(createdPeriod.body.benefitTypeId).toBe(createdBenefitTypeId);
 
     // Pobieramy okres ponownie, tym razem wraz z relacją.
     const retrievedPeriod = await request(app!.getHttpServer())
       .get(`/benefits/periods/${createdBenefitPeriodId}`)
       .expect(200);
 
-    expect(retrievedPeriod.body.benefitPeriodId).toBe(
-      createdBenefitPeriodId,
-    );
+    expect(retrievedPeriod.body.benefitPeriodId).toBe(createdBenefitPeriodId);
 
     expect(retrievedPeriod.body.benefitType).toBeDefined();
 
@@ -404,7 +382,5 @@ const databaseName = String(db.options.database ?? '');
     expect(retrievedPeriod.body.benefitType.benefitCode).toBe(
       `PERIOD_TEST_${uniqueSuffix}`,
     );
-  },
-  15000,
-);
+  }, 15000);
 });

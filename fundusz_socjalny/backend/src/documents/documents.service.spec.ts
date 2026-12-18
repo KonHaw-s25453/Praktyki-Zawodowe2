@@ -8,7 +8,9 @@ import { CreateDocumentTypeDto } from './dto/create-document-type.dto.js';
 import { UpdateDocumentTypeDto } from './dto/update-document-type.dto.js';
 import { DocumentType } from './entities/document_type.entity.js';
 
-function createDuplicateEntryError(message = 'Duplicate entry'): QueryFailedError {
+function createDuplicateEntryError(
+  message = 'Duplicate entry',
+): QueryFailedError {
   const driverError = Object.assign(new Error(message), {
     code: 'ER_DUP_ENTRY',
   });
@@ -82,7 +84,9 @@ describe('DocumentTypesService (WF-029, WF-094)', () => {
     };
 
     mockDocumentTypeRepo.create.mockReturnValue(makeDocumentType());
-    mockDocumentTypeRepo.save.mockRejectedValueOnce(createDuplicateEntryError());
+    mockDocumentTypeRepo.save.mockRejectedValueOnce(
+      createDuplicateEntryError(),
+    );
 
     await expect(service.create(dto)).rejects.toThrow(
       new ConflictException('Document type with this code already exists'),

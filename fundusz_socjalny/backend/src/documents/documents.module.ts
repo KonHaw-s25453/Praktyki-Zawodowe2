@@ -6,12 +6,8 @@ import { DocumentTypesController } from './documents.controller.js';
 import { DocumentTypesService } from './documents.service.js';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([
-            DocumentType,
-        ]),
-    ],
-    controllers: [DocumentTypesController],
-    providers: [DocumentTypesService],
+  imports: [TypeOrmModule.forFeature([DocumentType])],
+  controllers: [DocumentTypesController],
+  providers: [DocumentTypesService],
 })
 export class DocumentsModule {}

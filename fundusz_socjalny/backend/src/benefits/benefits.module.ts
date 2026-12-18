@@ -9,17 +9,16 @@ import { BenefitRequiredDocument } from './entities/benefit_required_document.en
 import { BenefitsService } from './benefits.service.js';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([
-            BenefitType,
-            BenefitPeriod,
-            BenefitBudget,
-            BenefitFormVersion,
-            BenefitRequiredDocument,
-        ]),
-    ],
-    controllers: [BenefitsController],
-    providers: [BenefitsService],
+  imports: [
+    TypeOrmModule.forFeature([
+      BenefitType,
+      BenefitPeriod,
+      BenefitBudget,
+      BenefitFormVersion,
+      BenefitRequiredDocument,
+    ]),
+  ],
+  controllers: [BenefitsController],
+  providers: [BenefitsService],
 })
 export class BenefitsModule {}
-

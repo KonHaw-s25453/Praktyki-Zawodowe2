@@ -11,7 +11,6 @@ import {
 @Index('uq_benefit_types_code', ['benefitCode'], { unique: true })
 @Index('idx_benefit_types_name', ['benefitName'])
 export class BenefitType {
-
   @PrimaryGeneratedColumn({
     name: 'benefit_type_id',
     type: 'bigint',

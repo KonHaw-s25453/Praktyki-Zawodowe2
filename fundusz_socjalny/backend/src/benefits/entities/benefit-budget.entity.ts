@@ -4,7 +4,6 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-
   OneToOne,
   JoinColumn,
 } from 'typeorm';
@@ -12,10 +11,7 @@ import {
 import { BenefitPeriod } from './benefit_period.entity.js';
 
 @Entity('benefit_budgets')
-
-
 export class BenefitBudget {
-
   @PrimaryGeneratedColumn({
     name: 'budget_id',
     type: 'bigint',
@@ -30,10 +26,11 @@ export class BenefitBudget {
   })
   benefitPeriodId: string;
 
-  @OneToOne(
-    () => BenefitPeriod,
-    { nullable: false, onUpdate: 'RESTRICT', onDelete: 'RESTRICT' },
-  )
+  @OneToOne(() => BenefitPeriod, {
+    nullable: false,
+    onUpdate: 'RESTRICT',
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({
     name: 'benefit_period_id',
     referencedColumnName: 'benefitPeriodId',
@@ -54,7 +51,7 @@ export class BenefitBudget {
     type: 'decimal',
     precision: 5,
     scale: 2,
-    default: 80.00,
+    default: 80.0,
   })
   warningThresholdPercent: string;
 

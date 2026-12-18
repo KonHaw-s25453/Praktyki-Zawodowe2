@@ -9,40 +9,39 @@ import {
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateEmployeeDto {
-    
-    @ApiPropertyOptional({
-        example: '12',
-        description: 'ID użytkownika',
-    })
-    @IsOptional()
-    @IsNumberString()
-    userId?: string | null;
-    
-    @ApiProperty({
-        example: 'John',
-        description: 'Imię pracownika',
-        maxLength: 150,
-    })
-    @IsString()
-    @IsNotEmpty()
-    @MaxLength(150)
-    firstName: string;
+  @ApiPropertyOptional({
+    example: '12',
+    description: 'ID użytkownika',
+  })
+  @IsOptional()
+  @IsNumberString()
+  userId?: string | null;
 
-    @ApiProperty({
-        example: 'Doe',
-        description: 'Nazwisko pracownika',
-        maxLength: 200,
-    })
-    @IsString()
-    @IsNotEmpty()
-    @MaxLength(200)
-    lastName: string;
+  @ApiProperty({
+    example: 'John',
+    description: 'Imię pracownika',
+    maxLength: 150,
+  })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(150)
+  firstName: string;
 
-    @ApiPropertyOptional({
-        example: true,
-        description: 'Czy pracownik jest aktywny',
-    })
-    @IsOptional()
-    @IsBoolean()
-    isActive?: boolean;
+  @ApiProperty({
+    example: 'Doe',
+    description: 'Nazwisko pracownika',
+    maxLength: 200,
+  })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  lastName: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'Czy pracownik jest aktywny',
+  })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
 }

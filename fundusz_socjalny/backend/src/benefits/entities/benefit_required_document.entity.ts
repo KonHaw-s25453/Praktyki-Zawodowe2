@@ -18,91 +18,87 @@ import { DocumentType } from '../../documents/entities/document_type.entity.js';
   { unique: true },
 )
 @Index('idx_benefit_required_documents_document', ['documentTypeId'])
-@Index(
-  'idx_benefit_required_documents_dates',
-  ['validFrom', 'validTo'],
-)
-
+@Index('idx_benefit_required_documents_dates', ['validFrom', 'validTo'])
 export class BenefitRequiredDocument {
-@PrimaryGeneratedColumn({
-  name: 'requirement_id',
-  type: 'bigint',
-  unsigned: true,
-})
-requirementId: string;
+  @PrimaryGeneratedColumn({
+    name: 'requirement_id',
+    type: 'bigint',
+    unsigned: true,
+  })
+  requirementId: string;
 
-@Column({
-  name: 'benefit_type_id',
-  type: 'bigint',
-  unsigned: true,
-})
-benefitTypeId: string;
+  @Column({
+    name: 'benefit_type_id',
+    type: 'bigint',
+    unsigned: true,
+  })
+  benefitTypeId: string;
 
-@Column({
-  name: 'document_type_id',
-  type: 'bigint',
-  unsigned: true,
-})
-documentTypeId: string;
+  @Column({
+    name: 'document_type_id',
+    type: 'bigint',
+    unsigned: true,
+  })
+  documentTypeId: string;
 
-@ManyToOne(() => BenefitType, {
-  onUpdate: 'RESTRICT',
-  onDelete: 'RESTRICT',
-})
-@JoinColumn({
-  name: 'benefit_type_id',
-  referencedColumnName: 'benefitTypeId',
-})
-benefitType: BenefitType;
+  @ManyToOne(() => BenefitType, {
+    onUpdate: 'RESTRICT',
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({
+    name: 'benefit_type_id',
+    referencedColumnName: 'benefitTypeId',
+  })
+  benefitType: BenefitType;
 
-@ManyToOne(() => DocumentType, {
-  onUpdate: 'RESTRICT',
-  onDelete: 'RESTRICT',
-})
-@JoinColumn({
-  name: 'document_type_id',
-  referencedColumnName: 'documentTypeId',
-})
-documentType: DocumentType;
+  @ManyToOne(() => DocumentType, {
+    onUpdate: 'RESTRICT',
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({
+    name: 'document_type_id',
+    referencedColumnName: 'documentTypeId',
+  })
+  documentType: DocumentType;
 
-@Column({
-  name: 'version_no',
-  type: 'int',
-  unsigned: true,
-  default: 1,
-})
-versionNo: number;
+  @Column({
+    name: 'version_no',
+    type: 'int',
+    unsigned: true,
+    default: 1,
+  })
+  versionNo: number;
 
-@Column({
-  name: 'is_required',
-  type: 'boolean',
-  default: true,
-})
-isRequired: boolean;
+  @Column({
+    name: 'is_required',
+    type: 'boolean',
+    default: true,
+  })
+  isRequired: boolean;
 
-@Column({
-  name: 'valid_from',
-  type: 'date',
-})
-validFrom: string;
+  @Column({
+    name: 'valid_from',
+    type: 'date',
+  })
+  validFrom: string;
 
-@Column({
-  name: 'valid_to',
-  type: 'date',
-  nullable: true,
-})
-validTo: string | null;
+  @Column({
+    name: 'valid_to',
+    type: 'date',
+    nullable: true,
+  })
+  validTo: string | null;
 
-@Column({
-  name: 'instructions',
-  type: 'text',
-  nullable: true,
-})
-instructions: string | null;
+  @Column({
+    name: 'instructions',
+    type: 'text',
+    nullable: true,
+  })
+  instructions: string | null;
 
-@CreateDateColumn({
-  name: 'created_at',
-  type: 'datetime',
-})
-createdAt: Date;
+  @CreateDateColumn({
+    name: 'created_at',
+    type: 'datetime',
+  })
+  createdAt: Date;
 }

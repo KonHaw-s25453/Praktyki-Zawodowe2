@@ -4,20 +4,19 @@ import { CreateApplicationDto } from './dto/create-application.dto.js';
 
 @Controller('applications')
 export class ApplicationsController {
-    constructor(private readonly applicationsService: ApplicationsService) {}
+  constructor(private readonly applicationsService: ApplicationsService) {}
 
-     @Get()
-    findAll() {
-        return this.applicationsService.findAll();
-    }
+  @Get()
+  findAll() {
+    return this.applicationsService.findAll();
+  }
 
-    @Get(':id')
-    findOne(@Param('id') id: string) {
-        return this.applicationsService.findOne(id);
-    }
-    @Post()
-    create(@Body() createApplicationDto: CreateApplicationDto) {
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.applicationsService.findOne(id);
+  }
+  @Post()
+  create(@Body() createApplicationDto: CreateApplicationDto) {
     return this.applicationsService.create(createApplicationDto);
+  }
 }
-}
-

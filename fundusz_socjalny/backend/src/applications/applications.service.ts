@@ -6,29 +6,29 @@ import { CreateApplicationDto } from './dto/create-application.dto.js';
 
 @Injectable()
 export class ApplicationsService {
-    constructor(
-        @InjectRepository(Application)
-        private readonly applicationRepository: Repository<Application>,
-    ) {}
+  constructor(
+    @InjectRepository(Application)
+    private readonly applicationRepository: Repository<Application>,
+  ) {}
 
-    findAll(): Promise<Application[]> {
-        return this.applicationRepository.find();
-    }
+  findAll(): Promise<Application[]> {
+    return this.applicationRepository.find();
+  }
 
-   async findOne(id: string): Promise<Application> {
+  async findOne(id: string): Promise<Application> {
     const application = await this.applicationRepository.findOneBy({
-        applicationId: id,
+      applicationId: id,
     });
 
     if (!application) {
-        throw new NotFoundException(`Wniosek o ID ${id} nie istnieje`);
+      throw new NotFoundException(`Wniosek o ID ${id} nie istnieje`);
     }
 
     return application;
-    }
+  }
 
-    create(createApplicationDto: CreateApplicationDto): Promise<Application> {
+  create(createApplicationDto: CreateApplicationDto): Promise<Application> {
     const application = this.applicationRepository.create(createApplicationDto);
-        return this.applicationRepository.save(application);
-    }
-    }
+    return this.applicationRepository.save(application);
+  }
+}

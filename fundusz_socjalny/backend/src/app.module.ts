@@ -32,15 +32,15 @@ import { IncomeDeclarationsModule } from './income_declarations/income_declarati
         synchronize: false,
       }),
     }),
-   ApplicationsModule,
-   EmployeesModule,
-   BenefitsModule,
-   DocumentsModule,
-   UsersModule,
-   IncomeDeclarationsModule,
+    ApplicationsModule,
+    EmployeesModule,
+    BenefitsModule,
+    DocumentsModule,
+    UsersModule,
+    IncomeDeclarationsModule,
   ],
 
   controllers: [AppController],
-  providers: [AppService,],
+  providers: [AppService],
 })
 export class AppModule {}

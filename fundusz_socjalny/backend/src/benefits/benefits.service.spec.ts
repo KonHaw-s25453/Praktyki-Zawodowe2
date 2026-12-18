@@ -11,7 +11,9 @@ import { UpdateBenefitTypeDto } from './dto/update-benefit-type.dto.js';
 import { BenefitType } from './entities/benefit-type.entity.js';
 import { BenefitPeriod } from './entities/benefit_period.entity.js';
 
-function createDuplicateEntryError(message = 'Duplicate entry'): QueryFailedError {
+function createDuplicateEntryError(
+  message = 'Duplicate entry',
+): QueryFailedError {
   const driverError = Object.assign(new Error(message), {
     code: 'ER_DUP_ENTRY',
   });
@@ -120,7 +122,9 @@ describe('BenefitsService (WF-014..WF-018, WF-025, WF-093, WF-096)', () => {
       mockBenefitTypeRepo.save.mockResolvedValueOnce(sampleType);
       expect(await service.create(dto)).toEqual(sampleType);
 
-      mockBenefitTypeRepo.save.mockRejectedValueOnce(createDuplicateEntryError());
+      mockBenefitTypeRepo.save.mockRejectedValueOnce(
+        createDuplicateEntryError(),
+      );
       await expect(service.create(dto)).rejects.toThrow(ConflictException);
 
       mockBenefitTypeRepo.save.mockRejectedValueOnce(new Error('DB failure'));
@@ -138,7 +142,9 @@ describe('BenefitsService (WF-014..WF-018, WF-025, WF-093, WF-096)', () => {
       expect(await service.update('1', updateDto)).toEqual(updated);
 
       mockBenefitTypeRepo.findOneBy.mockResolvedValueOnce(makeBenefitType());
-      mockBenefitTypeRepo.save.mockRejectedValueOnce(createDuplicateEntryError());
+      mockBenefitTypeRepo.save.mockRejectedValueOnce(
+        createDuplicateEntryError(),
+      );
       await expect(
         service.update('1', { benefitCode: 'EXISTING' }),
       ).rejects.toThrow(ConflictException);

@@ -153,7 +153,9 @@ describe('Employees, Departments & EmployeeAssignments Services (WF-008..WF-012,
         ConflictException,
       );
 
-      mockEmployeeRepo.save.mockRejectedValueOnce(new Error('Unexpected DB err'));
+      mockEmployeeRepo.save.mockRejectedValueOnce(
+        new Error('Unexpected DB err'),
+      );
       await expect(employeesService.create(dto)).rejects.toThrow(
         'Unexpected DB err',
       );

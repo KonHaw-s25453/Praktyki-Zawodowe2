@@ -13,47 +13,44 @@ export class IncomeDeclarationsService {
     private readonly incomeDeclarationRepository: Repository<IncomeDeclaration>,
   ) {}
 
+  async create(createDto: CreateIncomeDeclarationDto) {
+    const incomeDeclaration =
+      this.incomeDeclarationRepository.create(createDto);
 
-async create(createDto: CreateIncomeDeclarationDto) {
-  const incomeDeclaration =
-    this.incomeDeclarationRepository.create(createDto);
+    return this.incomeDeclarationRepository.save(incomeDeclaration);
+  }
 
-  return this.incomeDeclarationRepository.save(incomeDeclaration);
-}
+  async findAll() {
+    return this.incomeDeclarationRepository.find();
+  }
 
-async findAll() {
-  return this.incomeDeclarationRepository.find();
-}
-
-async findOne(id: string) {
-  const incomeDeclaration =
-    await this.incomeDeclarationRepository.findOneBy({
+  async findOne(id: string) {
+    const incomeDeclaration = await this.incomeDeclarationRepository.findOneBy({
       incomeDeclarationId: id,
     });
 
-  if (!incomeDeclaration) {
-    throw new NotFoundException(
-      `Nie znaleziono deklaracji dochodowej o ID ${id}`,
-    );
+    if (!incomeDeclaration) {
+      throw new NotFoundException(
+        `Nie znaleziono deklaracji dochodowej o ID ${id}`,
+      );
+    }
+
+    return incomeDeclaration;
   }
 
-  return incomeDeclaration;
-}
+  async update(id: string, updateDto: UpdateIncomeDeclarationDto) {
+    await this.incomeDeclarationRepository.update(id, updateDto);
+    return this.findOne(id);
+  }
 
-async update(id: string, updateDto: UpdateIncomeDeclarationDto) {
-  await this.incomeDeclarationRepository.update(id, updateDto);
-  return this.findOne(id);
-}
+  async remove(id: string) {
+    const incomeDeclaration = await this.findOne(id);
+    return this.incomeDeclarationRepository.remove(incomeDeclaration);
+  }
 
-async remove(id: string) {
-  const incomeDeclaration = await this.findOne(id);
-  return this.incomeDeclarationRepository.remove(incomeDeclaration);
-}
-
-async findByEmployeeId(employeeId: string) {
-  return this.incomeDeclarationRepository.find({
-    where: { employeeId },
-  });
-}
-
+  async findByEmployeeId(employeeId: string) {
+    return this.incomeDeclarationRepository.find({
+      where: { employeeId },
+    });
+  }
 }

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, ConflictException} from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, QueryFailedError } from 'typeorm';
 import { CreateBenefitTypeDto } from './dto/create-benefit-type.dto.js';
@@ -10,168 +14,165 @@ import { BenefitPeriod } from './entities/benefit_period.entity.js';
 
 @Injectable()
 export class BenefitsService {
+  constructor(
+    @InjectRepository(BenefitType)
+    private readonly benefitTypeRepository: Repository<BenefitType>,
 
-    constructor(
-        @InjectRepository(BenefitType)
-        private readonly benefitTypeRepository: Repository<BenefitType>,
+    @InjectRepository(BenefitPeriod)
+    private readonly benefitPeriodRepository: Repository<BenefitPeriod>,
+  ) {}
 
-        @InjectRepository(BenefitPeriod)
-        private readonly benefitPeriodRepository: Repository<BenefitPeriod>,
-    ) {}
-
-    async findAll(): Promise<BenefitType[]> {
+  async findAll(): Promise<BenefitType[]> {
     return this.benefitTypeRepository.find();
-}
+  }
 
-async findOne(id: string): Promise<BenefitType> {
+  async findOne(id: string): Promise<BenefitType> {
     const benefitType = await this.benefitTypeRepository.findOneBy({
-        benefitTypeId: id,
+      benefitTypeId: id,
     });
 
     if (!benefitType) {
-        throw new NotFoundException(
-            `Benefit type with ID ${id} not found`,
-        );
+      throw new NotFoundException(`Benefit type with ID ${id} not found`);
     }
 
     return benefitType;
-}
+  }
 
-async create(createBenefitTypeDto: CreateBenefitTypeDto): Promise<BenefitType> {
+  async create(
+    createBenefitTypeDto: CreateBenefitTypeDto,
+  ): Promise<BenefitType> {
     try {
-        const benefitType = this.benefitTypeRepository.create(createBenefitTypeDto);
+      const benefitType =
+        this.benefitTypeRepository.create(createBenefitTypeDto);
 
-        return await this.benefitTypeRepository.save(benefitType);
+      return await this.benefitTypeRepository.save(benefitType);
     } catch (error) {
-        if (
-            error instanceof QueryFailedError &&
-            (error.driverError as { code?: string }).code === 'ER_DUP_ENTRY'
-        ) {
-            throw new ConflictException(
-                'A benefit type with this code already exists.',
-            );
-        }
+      if (
+        error instanceof QueryFailedError &&
+        (error.driverError as { code?: string }).code === 'ER_DUP_ENTRY'
+      ) {
+        throw new ConflictException(
+          'A benefit type with this code already exists.',
+        );
+      }
 
-        throw error;
+      throw error;
     }
-}
+  }
 
-async update(
+  async update(
     id: string,
     updateBenefitTypeDto: UpdateBenefitTypeDto,
-): Promise<BenefitType> {
+  ): Promise<BenefitType> {
     const benefitType = await this.findOne(id);
 
     Object.assign(benefitType, updateBenefitTypeDto);
 
     try {
-        return await this.benefitTypeRepository.save(benefitType);
+      return await this.benefitTypeRepository.save(benefitType);
     } catch (error) {
-        if (
-            error instanceof QueryFailedError &&
-            (error.driverError as { code?: string }).code === 'ER_DUP_ENTRY'
-        ) {
-            throw new ConflictException(
-                'A benefit type with this code already exists.',
-            );
-        }
+      if (
+        error instanceof QueryFailedError &&
+        (error.driverError as { code?: string }).code === 'ER_DUP_ENTRY'
+      ) {
+        throw new ConflictException(
+          'A benefit type with this code already exists.',
+        );
+      }
 
-        throw error;
+      throw error;
     }
-}
+  }
 
-async deactivate(id: string): Promise<BenefitType> {
+  async deactivate(id: string): Promise<BenefitType> {
     const benefitType = await this.findOne(id);
 
     benefitType.isActive = false;
 
     return this.benefitTypeRepository.save(benefitType);
-}
+  }
 
-async findAllPeriods(): Promise<BenefitPeriod[]> {
+  async findAllPeriods(): Promise<BenefitPeriod[]> {
     return this.benefitPeriodRepository.find({
-        relations: {
-            benefitType: true,
-        },
+      relations: {
+        benefitType: true,
+      },
     });
-}
+  }
 
-async findOnePeriod(id: string): Promise<BenefitPeriod> {
+  async findOnePeriod(id: string): Promise<BenefitPeriod> {
     const benefitPeriod = await this.benefitPeriodRepository.findOne({
-        where: {
-            benefitPeriodId: id,
-        },
-        relations: {
-            benefitType: true,
-        },
+      where: {
+        benefitPeriodId: id,
+      },
+      relations: {
+        benefitType: true,
+      },
     });
 
     if (!benefitPeriod) {
-        throw new NotFoundException(
-            `Benefit period with ID ${id} not found`,
-        );
+      throw new NotFoundException(`Benefit period with ID ${id} not found`);
     }
 
     return benefitPeriod;
-}
+  }
 
-async createPeriod(
+  async createPeriod(
     createBenefitPeriodDto: CreateBenefitPeriodDto,
-): Promise<BenefitPeriod> {
+  ): Promise<BenefitPeriod> {
     try {
-        const benefitPeriod = this.benefitPeriodRepository.create(
-            createBenefitPeriodDto,
-        );
+      const benefitPeriod = this.benefitPeriodRepository.create(
+        createBenefitPeriodDto,
+      );
 
-        return await this.benefitPeriodRepository.save(benefitPeriod);
+      return await this.benefitPeriodRepository.save(benefitPeriod);
     } catch (error) {
-        if (
-            error instanceof QueryFailedError &&
-            (error.driverError as { code?: string }).code === 'ER_DUP_ENTRY'
-        ) {
-            throw new ConflictException(
-                'A benefit period with this code already exists for this benefit type.',
-            );
-        }
+      if (
+        error instanceof QueryFailedError &&
+        (error.driverError as { code?: string }).code === 'ER_DUP_ENTRY'
+      ) {
+        throw new ConflictException(
+          'A benefit period with this code already exists for this benefit type.',
+        );
+      }
 
-        throw error;
+      throw error;
     }
-}
+  }
 
-async updatePeriod(
+  async updatePeriod(
     id: string,
     updateBenefitPeriodDto: UpdateBenefitPeriodDto,
-): Promise<BenefitPeriod> {
+  ): Promise<BenefitPeriod> {
     const benefitPeriod = await this.findOnePeriod(id);
 
     Object.assign(benefitPeriod, updateBenefitPeriodDto);
 
     try {
-        return await this.benefitPeriodRepository.save(benefitPeriod);
+      return await this.benefitPeriodRepository.save(benefitPeriod);
     } catch (error) {
-        if (
-            error instanceof QueryFailedError &&
-            (error.driverError as { code?: string }).code === 'ER_DUP_ENTRY'
-        ) {
-            throw new ConflictException(
-                'A benefit period with this code already exists for this benefit type.',
-            );
-        }
+      if (
+        error instanceof QueryFailedError &&
+        (error.driverError as { code?: string }).code === 'ER_DUP_ENTRY'
+      ) {
+        throw new ConflictException(
+          'A benefit period with this code already exists for this benefit type.',
+        );
+      }
 
-        throw error;
+      throw error;
     }
-}
+  }
 
-async closePeriod(id: string): Promise<BenefitPeriod> {
+  async closePeriod(id: string): Promise<BenefitPeriod> {
     const benefitPeriod = await this.findOnePeriod(id);
-    benefitPeriod.periodStatus = "CLOSED";
+    benefitPeriod.periodStatus = 'CLOSED';
     return this.benefitPeriodRepository.save(benefitPeriod);
-}
+  }
 
-async archivePeriod(id: string): Promise<BenefitPeriod> {
+  async archivePeriod(id: string): Promise<BenefitPeriod> {
     const benefitPeriod = await this.findOnePeriod(id);
-    benefitPeriod.periodStatus = "ARCHIVED";
+    benefitPeriod.periodStatus = 'ARCHIVED';
     return this.benefitPeriodRepository.save(benefitPeriod);
+  }
 }
-}
-

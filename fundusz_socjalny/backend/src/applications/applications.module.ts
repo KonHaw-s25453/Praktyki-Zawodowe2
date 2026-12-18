@@ -10,15 +10,15 @@ import { ApplicationsController } from './applications.controller.js';
 import { ApplicationsService } from './applications.service.js';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([
-            Application,
-            ApplicationDocument,
-            ApplicationHistory,
-            ApplicationVersion,
-        ]),
-    ],
-    providers: [ApplicationsService],
-    controllers: [ApplicationsController],
+  imports: [
+    TypeOrmModule.forFeature([
+      Application,
+      ApplicationDocument,
+      ApplicationHistory,
+      ApplicationVersion,
+    ]),
+  ],
+  providers: [ApplicationsService],
+  controllers: [ApplicationsController],
 })
 export class ApplicationsModule {}
